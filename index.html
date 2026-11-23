@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Evaluasi Fisika</title>
+<style>
+  :root { --ink:#1C2B3A; --paper:#F6F4EE; --line:#E3DFD1; --accent:#2C4A6E; --hijau:#2F9E6B; --kuning:#B8790F; --merah:#C0392B; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: var(--paper); color: #2E3440; margin:0; padding: 20px 16px 60px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-family: Georgia, 'Iowan Old Style', serif; color: var(--ink); font-size: 24px; margin: 0 0 4px; }
+  .subtitle { color:#5A6270; font-size: 13px; margin-bottom: 18px; }
+  .timer-bar { display:none; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 18px; margin-bottom:16px; }
+  .timer-label { font-size:12px; font-weight:700; color:#5A6270; text-transform:uppercase; letter-spacing:.04em; }
+  .timer-value { font-family:'JetBrains Mono', monospace; font-size:22px; font-weight:700; color:var(--ink); }
+  .timer-value.warning { color:#C0392B; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:16px; }
+  label { display:block; font-size:12px; font-weight:700; color:#5A6270; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  input[type=text] { width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid #DDD7C8; border-radius:5px; font-size:14px; margin-bottom:14px; }
+  .identitas-row { display:flex; gap:14px; flex-wrap:wrap; }
+  .identitas-row > div { flex:1; min-width:180px; }
+  .info-baris { display:flex; gap:18px; flex-wrap:wrap; margin: 4px 0 18px; }
+  .info-item { font-size:13px; color:#3B4552; background:#FCFBF7; border:1px solid var(--line); border-radius:6px; padding:8px 12px; }
+  .info-item b { color:var(--ink); }
+  .aturan-box { background:#FBF1DF; border:1px solid #B8790F55; color:#7a5308; border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.7; margin-bottom:18px; }
+  .aturan-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .resume-box { background:#EAF0F6; border:1px solid #2C4A6E55; color:#1C2B3A; border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.7; margin-bottom:18px; }
+  .resume-box .resume-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .resume-btn-lanjut { background: var(--ink); color:#F6F4EE; border:none; border-radius:5px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+  .resume-btn-baru { background:#fff; color:#5A6270; border:1px solid #DDD7C8; border-radius:5px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+  .start-btn { width:100%; background: var(--ink); color:#F6F4EE; border:none; border-radius:6px; padding:13px; font-size:14px; font-weight:700; cursor:pointer; }
+  .start-btn:disabled { opacity:.5; cursor:default; }
+  .err-text { color: var(--merah); font-size:13px; margin: -6px 0 14px; display:none; }
+
+  .cbt-wrap { display:none; gap:18px; align-items:flex-start; }
+  .cbt-main { flex:1; min-width:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px; user-select:none; }
+  .progress { font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--accent); font-weight:700; margin-bottom:10px; }
+  .section-label { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); background:#EAF0F6; border:1px solid var(--accent); border-radius:20px; padding:4px 12px; margin-bottom:12px; }
+  .soal-text { white-space:pre-wrap; font-size:15.5px; line-height:1.7; margin-bottom:16px; min-height:60px; }
+  .soal-image { max-width:100%; max-height:340px; border-radius:6px; border:1px solid var(--line); display:block; margin:0 0 16px; }
+  .jawaban-input { width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #DDD7C8; border-radius:5px; font-size:14px; font-family:inherit; resize:vertical; margin-bottom:14px; user-select:text; }
+  .opsi-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; user-select:text; }
+  .opsi-item { display:flex; align-items:flex-start; gap:10px; border:1px solid #DDD7C8; border-radius:6px; padding:10px 12px; cursor:pointer; font-size:14.5px; line-height:1.5; }
+  .opsi-item { text-transform:none; letter-spacing:normal; font-weight:400; color:var(--ink); margin-bottom:0; }
+  .opsi-item:hover { border-color: var(--accent); }
+  .opsi-item.dipilih { border-color: var(--accent); background:#EAF0F6; }
+  .opsi-item input[type=radio] { margin-top:3px; flex-shrink:0; }
+  .opsi-huruf { font-family:'JetBrains Mono', monospace; font-weight:700; color: var(--accent); flex-shrink:0; }
+  .opsi-isi { flex:1; min-width:0; }
+  .opsi-img { display:block; max-width:100%; max-height:220px; margin-top:6px; border-radius:4px; border:1px solid #DDD7C8; background:#fff; }
+  .rekap-box { background:#fff; border:1px solid #DDD7C8; border-radius:8px; padding:14px 16px; margin-top:14px; text-align:left; font-weight:400; color:var(--ink); }
+  .rekap-box h3 { margin:0 0 4px; font-size:14.5px; }
+  .rekap-box .rekap-ket { font-size:12px; color:#5a6b85; margin-bottom:10px; line-height:1.5; }
+  .rekap-baris { margin-bottom:12px; }
+  .rekap-atas { display:flex; justify-content:space-between; gap:8px; font-size:13.5px; font-weight:600; }
+  .rekap-induk { font-weight:400; font-size:11.5px; color:#5a6b85; }
+  .rekap-bar { height:9px; background:#EEE9DC; border-radius:5px; overflow:hidden; margin:5px 0 3px; }
+  .rekap-isi { height:100%; border-radius:5px; }
+  .rekap-status { font-size:12px; font-weight:600; }
+  .skor-box { background:#EAF0F6; border:1px solid var(--accent); color: var(--ink); border-radius:8px; padding:14px 16px; margin-top:14px; font-size:14px; line-height:1.7; text-align:left; }
+  .cbt-controls { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { border-radius:6px; padding:10px 16px; font-size:13.5px; font-weight:700; cursor:pointer; border:1px solid #DDD7C8; background:#fff; color:#3B4552; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn-ink { background: var(--ink); color:#F6F4EE; border:none; }
+  .btn-ragu { background:#fff; border:1.5px solid var(--kuning); color:var(--kuning); }
+  .btn-ragu.active { background: var(--kuning); color:#fff; }
+  .btn-ragu.active::after { content:" ✓"; }
+
+  .cbt-nav { width:230px; flex-shrink:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; position:sticky; top:16px; }
+  .nav-title { font-size:12px; font-weight:700; color:#5A6270; text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; }
+  .nav-grid { display:grid; grid-template-columns: repeat(5, 1fr); gap:7px; margin-bottom:14px; }
+  .nav-divider { grid-column: 1 / -1; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#5A6270; border-top:1px dashed #DDD7C8; padding-top:6px; margin-top:2px; }
+  .nav-btn { aspect-ratio:1; border-radius:5px; border:1px solid #DDD7C8; background:#fff; font-family:'JetBrains Mono', monospace; font-weight:700; cursor:pointer; font-size:12.5px; color:#5A6270; }
+  .nav-btn.answered { background:#EAF7F1; border-color:var(--hijau); color:#1F6E4C; }
+  .nav-btn.ragu { background:#FBF1DF; border-color:var(--kuning); color:#8a5c09; }
+  .nav-btn.current { box-shadow: 0 0 0 2px var(--accent); }
+  .legend { font-size:11.5px; color:#5A6270; line-height:1.9; margin-bottom:14px; }
+  .legend span { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  .dot-answered { background:#EAF7F1; border:1px solid var(--hijau); }
+  .dot-ragu { background:#FBF1DF; border:1px solid var(--kuning); }
+  .dot-default { background:#fff; border:1px solid #DDD7C8; }
+  .summary { font-size:12.5px; color:#3B4552; margin-bottom:12px; line-height:1.8; }
+  .pelanggaran-box { font-size:11.5px; color:#8a5c09; background:#FBF1DF; border:1px solid #B8790F55; border-radius:6px; padding:8px 10px; margin-bottom:12px; display:none; }
+  .pelanggaran-box.tampil { display:block; }
+  .cbt-wrap, .soal-area, #cbtArea { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .jawaban-input { -webkit-user-select:text; user-select:text; }
+  @media print { body * { display:none !important; } body:before { content:'Pencetakan soal tidak diizinkan.'; display:block; font-size:20px; padding:40px; } }
+  .cbt-main { position:relative; }
+  #watermarkSiswa { position:absolute; left:0; top:0; right:0; bottom:0; z-index:5; pointer-events:none; background-repeat:repeat; -webkit-user-select:none; user-select:none; }
+  #tutupLayar { position:fixed; inset:0; z-index:99999; background:#1E2A3D; color:#fff; display:none; align-items:center; justify-content:center; text-align:center; padding:30px; font-size:16px; line-height:1.6; }
+  #tutupLayar.tampil { display:flex; }
+  .submit-btn { width:100%; background: var(--ink); color:#F6F4EE; border:none; border-radius:6px; padding:12px; font-size:13.5px; font-weight:700; cursor:pointer; }
+  .submit-btn:disabled { opacity:.6; cursor:default; }
+
+  #successMsg { display:none; background:#EAF7F1; border:1px solid #2F9E6B55; color:#1F6E4C; padding:16px; border-radius:8px; text-align:center; font-weight:600; }
+
+  @media (max-width: 720px) {
+    .cbt-wrap { flex-direction: column-reverse; }
+    .cbt-nav { width:100%; position:static; }
+    .nav-grid { grid-template-columns: repeat(8, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Evaluasi Fisika</h1>
+  <div class="subtitle">15 soal &middot; isi identitas Anda lalu klik "Mulai Ujian" untuk memulai</div>
+
+  <div class="timer-bar" id="timerBar">
+    <span class="timer-label">Sisa waktu</span>
+    <span class="timer-value" id="timerValue">--:--</span>
+  </div>
+
+  <div class="card" id="startScreen">
+    <div class="info-baris">
+      <div class="info-item">Jumlah soal: <b>15</b></div>
+      <div class="info-item">Durasi pengerjaan: <b>1 jam</b></div>
+    </div>
+    <div class="identitas-row">
+      <div>
+        <label for="nama">Nama</label>
+        <input type="text" id="nama" placeholder="Nama lengkap" />
+      </div>
+      <div>
+        <label for="kelas">Kelas</label>
+        <input type="text" id="kelas" placeholder="mis. 8A / XI IPA 2" />
+      </div>
+    </div>
+    <div class="err-text" id="startErr">Nama dan kelas wajib diisi sebelum memulai ujian.</div>
+    <div class="resume-box" id="resumeBox" style="display:none;"></div>
+    <div class="aturan-box">
+      <b>Tata tertib ujian:</b>
+      <ul>
+        <li>Ujian akan berjalan dalam mode layar penuh (fullscreen).</li>
+        <li>Jangan berpindah tab atau membuka aplikasi lain selama ujian berlangsung.</li>
+        <li>Nama dan kelas Anda tercetak sebagai watermark di setiap layar soal; screenshot yang tersebar dapat dilacak ke pemiliknya.</li>
+        <li>Dilarang mengambil screenshot, merekam layar, atau memakai split screen / jendela mengambang. Percobaan tersebut dideteksi dan dicatat sebagai pelanggaran.</li>
+        <li>Setiap pelanggaran akan tercatat. Setelah 3x pelanggaran, jawaban akan otomatis dikirim dan halaman ujian akan tertutup.</li>
+      </ul>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="mulaiUjian()">Mulai Ujian</button>
+  </div>
+
+  <div id="tutupLayar"><div>Soal disembunyikan.<br>Kembali ke jendela ujian ini dan jangan membuka aplikasi lain, mengambil screenshot, atau membagi layar.</div></div>
+  <div class="cbt-wrap" id="cbtArea">
+    <div class="cbt-main">
+      <div class="progress" id="progressText">Soal 1 dari 15</div>
+      <div class="section-label" id="sectionLabel" style="display:none;"></div>
+      <div id="areaSoal" style="position:relative;">
+      <div class="soal-text" id="soalText"></div>
+      <img class="soal-image" id="soalImage" style="display:none;" alt="Gambar soal" />
+      <div id="jawabanArea"></div>
+      </div>
+      <div class="cbt-controls">
+        <button class="btn" id="prevBtn" onclick="goTo(currentIndex - 1)">&#9664; Sebelumnya</button>
+        <button class="btn btn-ragu" id="raguBtn" onclick="toggleRagu()">Tandai Ragu-ragu</button>
+        <button class="btn" id="nextBtn" onclick="goTo(currentIndex + 1)">Selanjutnya &#9654;</button>
+      </div>
+    </div>
+
+    <div class="cbt-nav">
+      <div class="nav-title">Navigasi Soal</div>
+      <div class="nav-grid" id="navGrid"></div>
+      <div class="legend">
+        <div><span class="dot-answered"></span>Sudah dijawab</div>
+        <div><span class="dot-ragu"></span>Ragu-ragu</div>
+        <div><span class="dot-default"></span>Belum dijawab</div>
+      </div>
+      <div class="summary" id="summaryText"></div>
+      <div class="pelanggaran-box" id="pelanggaranBox"></div>
+      <button class="submit-btn" id="submitBtn" onclick="kirimJawaban()">Selesai &amp; Kirim Jawaban</button>
+    </div>
+  </div>
+
+  <div id="successMsg">
+    <span id="successMsgText">Jawaban Anda telah terkirim. Terima kasih!</span>
+    <div id="skorBox" class="skor-box" style="display:none;"></div>
+    <div id="rekapBox" class="rekap-box" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+  var POOL = {"pg":{"mudah":[],"sedang":[{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klg8c6qme0","tipe":"pg","teks":"Besar induksi di suatu titik P yang berjarak d dari suatu penghantar sangat panjang berarus I dalam medium hampa udara adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"B = 2πI/d","gambar":null},{"huruf":"B","teks":"B = μ₀d/2πI","gambar":null},{"huruf":"C","teks":"B = μ₀I/2πd","gambar":null},{"huruf":"D","teks":"B = 2πd/μ₀","gambar":null},{"huruf":"E","teks":"B = μ₀I/2π","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg8prrkcu","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus listrik 5 A dan 10 A dengan arah saling berlawanan. Kedua kawat terpisah sejauh 10 cm. Induksi magnetik pada suatu titik di tengah-tengah antara kedua kawat tersebut adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"10⁻⁴ T","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg8jpgh8y","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika I₁ = I₂ = I dan kedua kawat berjarak a, besar induksi magnetik di tengah-tengah antara kedua kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2a","gambar":null},{"huruf":"D","teks":"2μ₀I/πa","gambar":null},{"huruf":"E","teks":"nol","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9n2d70n","tipe":"pg","teks":"Seutas kawat lurus dilengkungkan dan dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"nol","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2πa","gambar":null},{"huruf":"D","teks":"μ₀I/2a","gambar":null},{"huruf":"E","teks":"μ₀I/4a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9tfnfzj","tipe":"pg","teks":"Pada gambar berikut, kawat sepanjang ℓ berada pada bidang XOY, sejajar sumbu X dan berarus listrik I.\n\nArah induksi magnet di titik O searah sumbu . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"X+","gambar":null},{"huruf":"B","teks":"Y−","gambar":null},{"huruf":"C","teks":"Z+","gambar":null},{"huruf":"D","teks":"X−","gambar":null},{"huruf":"E","teks":"Z−","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9559pq4","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus listrik, jarak antara kedua kawat adalah d. Kawat 1 dialiri arus listrik I dengan arah ke atas. Suatu titik P terletak pada ⅓d dari kawat 1. Agar induksi magnet di titik P sama dengan nol, kuat arus yang mengalir pada kawat 2 adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅓I ke bawah","gambar":null},{"huruf":"B","teks":"I ke bawah","gambar":null},{"huruf":"C","teks":"2I ke bawah","gambar":null},{"huruf":"D","teks":"2I ke atas","gambar":null},{"huruf":"E","teks":"3I ke atas","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9q4xy02","tipe":"pg","teks":"Seutas kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan sebesar 60 cm, besar induksi magnetik di titik P adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"⅓π × 10⁻⁷ T, keluar bidang kertas","gambar":null},{"huruf":"B","teks":"π × 10⁻⁷ T, menuju bidang kertas","gambar":null},{"huruf":"C","teks":"3π × 10⁻⁷ T, menuju bidang kertas","gambar":null},{"huruf":"D","teks":"1 × 10⁻⁷ T, menjauhi bidang kertas","gambar":null},{"huruf":"E","teks":"2 × 10⁻⁷ T, keluar bidang kertas","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klg9pj9sai","tipe":"pg","teks":"Jika ⊙ menunjukkan arah tegak lurus keluar bidang gambar dan ⊗ arah tegak lurus masuk bidang gambar, gambar berikut yang menunjukkan arah induksi magnetik yang benar di sekitar kawat penghantar berarus listrik adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"Gambar a","gambar":null},{"huruf":"B","teks":"Gambar b","gambar":null},{"huruf":"C","teks":"Gambar c","gambar":null},{"huruf":"D","teks":"Gambar d","gambar":null},{"huruf":"E","teks":"Gambar e","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"mv20klg9irf6yk","tipe":"pg","teks":"Sebuah kawat lurus dialiri arus listrik 5 A seperti gambar berikut (μ₀ = 4π × 10⁻⁷ Wb/A m).\n\nBesar induksi magnetik dan arahnya di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁵ T, ke kanan","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T, ke kiri","gambar":null},{"huruf":"C","teks":"5 × 10⁻⁵ T, tegak lurus menuju bidang gambar","gambar":null},{"huruf":"D","teks":"5 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null},{"huruf":"E","teks":"9 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9mc4f1w","tipe":"pg","teks":"Sebuah penghantar lurus dan panjang dialiri arus listrik I seperti gambar berikut.\n\nArah induksi magnetik di titik P adalah searah dengan sumbu . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"X+","gambar":null},{"huruf":"B","teks":"X−","gambar":null},{"huruf":"C","teks":"Y+","gambar":null},{"huruf":"D","teks":"Z+","gambar":null},{"huruf":"E","teks":"Z−","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9zjzkj9","tipe":"pg","teks":"Seutas kawat lurus dilengkungkan dan dialiri arus listrik 6 A seperti gambar berikut.\n\nJika jari-jari kelengkungan R = 3π cm, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"0,5 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2,0 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4,0 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6,0 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"8,0 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klga1vksc4","tipe":"pg","teks":"Dua kawat lurus (1) dan (2) diletakkan sejajar dan terpisah 4 cm seperti gambar berikut.\n\nKawat (3) akan diletakkan di dekat kawat (1) dan (2). Agar kawat itu mengalami gaya magnetik sekecil-kecilnya, kawat diletakkan di daerah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"PQ","gambar":null},{"huruf":"B","teks":"QR","gambar":null},{"huruf":"C","teks":"QS","gambar":null},{"huruf":"D","teks":"RS","gambar":null},{"huruf":"E","teks":"ST","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaa1j1nw","tipe":"pg","teks":"Dua kawat konduktor A dan B dialiri arus listrik dan diletakkan sejajar di dalam ruang hampa seperti gambar berikut.\n\nJika panjang kawat 12 cm, gaya magnetik yang terjadi pada kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"64 × 10⁻⁷ N","gambar":null},{"huruf":"B","teks":"50 × 10⁻⁷ N","gambar":null},{"huruf":"C","teks":"48 × 10⁻⁷ N","gambar":null},{"huruf":"D","teks":"24 × 10⁻⁷ N","gambar":null},{"huruf":"E","teks":"12 × 10⁻⁷ N","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgagkfwfs","tipe":"pg","teks":"Dua kawat lurus sejajar berjarak 20 cm satu sama lain seperti gambar berikut.\n\nApabila I₁ = 0,5 A dan kedua kawat mengalami gaya tarik-menarik per satuan panjang sebesar 2 × 10⁻⁶ N/m (μ₀ = 4π × 10⁻⁷ Wb/A m), besar dan arah arus I₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 A dari R ke S","gambar":null},{"huruf":"B","teks":"6 A dari S ke R","gambar":null},{"huruf":"C","teks":"4 A dari R ke S","gambar":null},{"huruf":"D","teks":"4 A dari S ke R","gambar":null},{"huruf":"E","teks":"2 A dari R ke S","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgajn71wo","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 10 cm. Pada kedua kawat dialiri arus listrik sama besar. Jika antara kedua kawat timbul gaya 2 × 10⁻⁴ N/m, besar kuat arus pada masing-masing kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10 A","gambar":null},{"huruf":"B","teks":"5 A","gambar":null},{"huruf":"C","teks":"2 A","gambar":null},{"huruf":"D","teks":"1 A","gambar":null},{"huruf":"E","teks":"0,5 A","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgay3gqfl","tipe":"pg","teks":"Gaya Lorentz sebesar 3 N bekerja pada dua kawat sejajar lurus yang masing-masing berarus listrik I. Arus listrik pada salah satu kawat dilipatgandakan, sedangkan jarak antara kedua kawat dijadikan setengahnya. Gaya Lorentz yang ditimbulkan adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"12 N","gambar":null},{"huruf":"B","teks":"36 N","gambar":null},{"huruf":"C","teks":"40 N","gambar":null},{"huruf":"D","teks":"42 N","gambar":null},{"huruf":"E","teks":"45 N","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgah1d4y1","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus I₁ = 6 A dan I₂ = 9 A dengan arah sama. Jika jarak antara kedua kawat 18 cm, besar gaya Lorentz tiap meter panjang kawat pertama adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 × 10⁻⁹ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁸ N/m","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁷ N/m","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ N/m","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaofavmk","tipe":"pg","teks":"Pada dua kawat sejajar masing-masing dialiri arus listrik yang sama besar sehingga timbul gaya Lorentz pada masing-masing kawat sebesar 4 × 10⁻⁶ N/m. Jika jarak antara kedua kawat 20 cm, besar arus listrik pada setiap kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 A","gambar":null},{"huruf":"B","teks":"2 A","gambar":null},{"huruf":"C","teks":"1 A","gambar":null},{"huruf":"D","teks":"0,50 A","gambar":null},{"huruf":"E","teks":"0,25 A","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klga851u37","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus 3 A. Jika jarak antara kedua kawat dijadikan dua kali semula dan besar gayanya tetap, besar arus pada setiap kawat menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1,5 A","gambar":null},{"huruf":"B","teks":"3 A","gambar":null},{"huruf":"C","teks":"6 A","gambar":null},{"huruf":"D","teks":"3√2 A","gambar":null},{"huruf":"E","teks":"1,5√2 A","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgad1u66u","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika kawat AB sejajar kawat CD dengan I₁ = 6 A menghasilkan gaya tolak-menolak sebesar 4,8 × 10⁻⁵ N/m, besar kuat arus I₂ dan arahnya adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 A dari C ke D","gambar":null},{"huruf":"B","teks":"8 A dari D ke C","gambar":null},{"huruf":"C","teks":"6 A dari C ke D","gambar":null},{"huruf":"D","teks":"6 A dari D ke C","gambar":null},{"huruf":"E","teks":"4 A dari C ke D","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgas1nx2k","tipe":"pg","teks":"Tiga kawat saling sejajar seperti gambar berikut.\n\nBesar gaya Lorentz per satuan panjang pada kawat yang terletak di tengah-tengah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 × 10⁻⁵ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ N/m","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ N/m","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ N/m","gambar":null},{"huruf":"E","teks":"10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbjnru7y","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri listrik I. Jika jarak antara kedua kawat dijadikan dua kali semula, besar kuat arus pada masing-masing kawat agar gayanya tetap adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"½I","gambar":null},{"huruf":"B","teks":"2I","gambar":null},{"huruf":"C","teks":"I","gambar":null},{"huruf":"D","teks":"√2 I","gambar":null},{"huruf":"E","teks":"1/(2√2) I","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbj7djdj","tipe":"pg","teks":"Perhatikan gambar susunan kawat berarus listrik berikut.\n\nJika μ₀ = 4π × 10⁻⁷ Wb/A m, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T, keluar bidang gambar","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁵ T, keluar bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgbguj4lf","tipe":"pg","teks":"Kawat dialiri arus listrik I seperti gambar berikut.\n\n1. Sebanding dengan kuat arus I.\n2. Sebanding dengan 1/a.\n3. Bergantung arah arus listrik I.\n\nPernyataan yang berkaitan dengan induksi magnetik di titik P yang ditimbulkan oleh kawat ditunjukkan oleh nomor . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1, 2, dan 3","gambar":null},{"huruf":"B","teks":"1 dan 2","gambar":null},{"huruf":"C","teks":"1 dan 3","gambar":null},{"huruf":"D","teks":"1","gambar":null},{"huruf":"E","teks":"2","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klgb4pf0fc","tipe":"pg","teks":"Seutas kawat dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/4πa","gambar":null},{"huruf":"C","teks":"μ₀I/8πa","gambar":null},{"huruf":"D","teks":"μ₀I/4a","gambar":null},{"huruf":"E","teks":"3μ₀I/8a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgbu5k7tw","tipe":"pg","teks":"Suatu kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan a = 30 cm, besar induksi magnetik di pusat lingkaran adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"0,83π × 10⁻⁷ T","gambar":null},{"huruf":"B","teks":"2,50π × 10⁻⁷ T","gambar":null},{"huruf":"C","teks":"3,30π × 10⁻⁷ T","gambar":null},{"huruf":"D","teks":"1,67π × 10⁻⁷ T","gambar":null},{"huruf":"E","teks":"4,17π × 10⁻⁷ T","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Kawat Melengkung"}],"sukar":[]},"esai":{"mudah":[],"sedang":[],"sukar":[]}};
+  var TARGET = {"pg":{"mudah":0,"sedang":15,"sukar":0},"esai":{"mudah":0,"sedang":0,"sukar":0}};
+  var SUBMATERI_AKTIF = ["B kawat melingkar","Dua Kawat Sejajar","Kawat Lurus Berarus","Kawat Lurus dan Melingkar","Gaya Lorentz Dua Kawat Sejajar","Kawat Melengkung"];
+  var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0e_HKe70qN2VqF7-TVff4EfCi4vzsnbZo6IjNmnMybSlX8UtuHZRnF_iHjFcf_fE/exec";
+  var DURATION_SECONDS = 3600;
+  var ANTI_CURANG = true;
+  var BATAS_PELANGGARAN = 3;
+  var TAMPILKAN_SKOR = true;
+  var PANTAU_AKTIF = true;
+  var UJIAN_ID = "uoonr55mwsrtto7";
+  var JUDUL_UJIAN = "Evaluasi Fisika";
+  var KELOMPOKKAN_JENIS = true;
+  var MODE_SOAL = "acak";
+  var SOAL_TETAP = [{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"mv20klg8c6qme0","tipe":"pg","teks":"Besar induksi di suatu titik P yang berjarak d dari suatu penghantar sangat panjang berarus I dalam medium hampa udara adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"B = 2πI/d","gambar":null},{"huruf":"B","teks":"B = μ₀d/2πI","gambar":null},{"huruf":"C","teks":"B = μ₀I/2πd","gambar":null},{"huruf":"D","teks":"B = 2πd/μ₀","gambar":null},{"huruf":"E","teks":"B = μ₀I/2π","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9irf6yk","tipe":"pg","teks":"Sebuah kawat lurus dialiri arus listrik 5 A seperti gambar berikut (μ₀ = 4π × 10⁻⁷ Wb/A m).\n\nBesar induksi magnetik dan arahnya di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁵ T, ke kanan","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T, ke kiri","gambar":null},{"huruf":"C","teks":"5 × 10⁻⁵ T, tegak lurus menuju bidang gambar","gambar":null},{"huruf":"D","teks":"5 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null},{"huruf":"E","teks":"9 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klgbguj4lf","tipe":"pg","teks":"Kawat dialiri arus listrik I seperti gambar berikut.\n\n1. Sebanding dengan kuat arus I.\n2. Sebanding dengan 1/a.\n3. Bergantung arah arus listrik I.\n\nPernyataan yang berkaitan dengan induksi magnetik di titik P yang ditimbulkan oleh kawat ditunjukkan oleh nomor . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1, 2, dan 3","gambar":null},{"huruf":"B","teks":"1 dan 2","gambar":null},{"huruf":"C","teks":"1 dan 3","gambar":null},{"huruf":"D","teks":"1","gambar":null},{"huruf":"E","teks":"2","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgas1nx2k","tipe":"pg","teks":"Tiga kawat saling sejajar seperti gambar berikut.\n\nBesar gaya Lorentz per satuan panjang pada kawat yang terletak di tengah-tengah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 × 10⁻⁵ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ N/m","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ N/m","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ N/m","gambar":null},{"huruf":"E","teks":"10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgay3gqfl","tipe":"pg","teks":"Gaya Lorentz sebesar 3 N bekerja pada dua kawat sejajar lurus yang masing-masing berarus listrik I. Arus listrik pada salah satu kawat dilipatgandakan, sedangkan jarak antara kedua kawat dijadikan setengahnya. Gaya Lorentz yang ditimbulkan adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"12 N","gambar":null},{"huruf":"B","teks":"36 N","gambar":null},{"huruf":"C","teks":"40 N","gambar":null},{"huruf":"D","teks":"42 N","gambar":null},{"huruf":"E","teks":"45 N","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgb4pf0fc","tipe":"pg","teks":"Seutas kawat dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/4πa","gambar":null},{"huruf":"C","teks":"μ₀I/8πa","gambar":null},{"huruf":"D","teks":"μ₀I/4a","gambar":null},{"huruf":"E","teks":"3μ₀I/8a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgbu5k7tw","tipe":"pg","teks":"Suatu kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan a = 30 cm, besar induksi magnetik di pusat lingkaran adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"0,83π × 10⁻⁷ T","gambar":null},{"huruf":"B","teks":"2,50π × 10⁻⁷ T","gambar":null},{"huruf":"C","teks":"3,30π × 10⁻⁷ T","gambar":null},{"huruf":"D","teks":"1,67π × 10⁻⁷ T","gambar":null},{"huruf":"E","teks":"4,17π × 10⁻⁷ T","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klg8jpgh8y","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika I₁ = I₂ = I dan kedua kawat berjarak a, besar induksi magnetik di tengah-tengah antara kedua kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2a","gambar":null},{"huruf":"D","teks":"2μ₀I/πa","gambar":null},{"huruf":"E","teks":"nol","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgbj7djdj","tipe":"pg","teks":"Perhatikan gambar susunan kawat berarus listrik berikut.\n\nJika μ₀ = 4π × 10⁻⁷ Wb/A m, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T, keluar bidang gambar","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁵ T, keluar bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"}];
+  var SECTION_BREAK_TETAP = -1;
+  var SECTION_BREAK = -1;
+  var remainingSeconds = DURATION_SECONDS;
+  var timerInterval = null;
+  var sudahTerkirim = false;
+  var sedangMengirim = false;
+  var MAKS_COBA_KIRIM = 5;
+  var sudahMulai = false;
+  var QUESTIONS = [];
+  var TOTAL_SOAL = 0;
+  var answers = [];
+  var raguSet = {};
+  var currentIndex = 0;
+  var jumlahPelanggaran = 0;
+  var logPelanggaran = [];
+  var waktuMulai = null;
+
+  function slugify(str) {
+    return String(str || 'evaluasi')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || 'evaluasi';
+  }
+  var RUMUS = true;
+  var STORAGE_KEY = 'bsf-ujian-' + slugify("Evaluasi Fisika");
+
+  function parseMathJs(str) {
+    str = String(str || '');
+    var i = 0;
+    var n = str.length;
+    function readGroup() {
+      i++;
+      var depth = 1;
+      var start = i;
+      while (i < n && depth > 0) {
+        if (str[i] === '(') depth++;
+        else if (str[i] === ')') { depth--; if (depth === 0) break; }
+        i++;
+      }
+      var inner = str.slice(start, i);
+      i++;
+      return inner;
+    }
+    function readSimpleToken() {
+      var start = i;
+      if (i < n && (str[i] === '+' || str[i] === '-')) i++;
+      while (i < n && /[a-zA-Z0-9.]/.test(str[i])) i++;
+      if (i === start) i++;
+      return str.slice(start, i);
+    }
+    function splitTopLevelComma(s) {
+      var depth = 0, start = 0; var parts = [];
+      for (var k = 0; k < s.length; k++) {
+        if (s[k] === '(') depth++;
+        else if (s[k] === ')') depth--;
+        else if (s[k] === ',' && depth === 0) {
+          parts.push(s.slice(start, k));
+          start = k + 1;
+        }
+      }
+      parts.push(s.slice(start));
+      return parts;
+    }
+    var nodes = [];
+    var buffer = '';
+    function flush() { if (buffer) { nodes.push({ t: 'text', text: buffer }); buffer = ''; } }
+    while (i < n) {
+      if (str[i] === '^') {
+        flush();
+        i++;
+        var innerSup = str[i] === '(' ? readGroup() : readSimpleToken();
+        nodes.push({ t: 'sup', children: parseMathJs(innerSup) });
+        continue;
+      }
+      if (str[i] === '_') {
+        flush();
+        i++;
+        var innerSub = str[i] === '(' ? readGroup() : readSimpleToken();
+        nodes.push({ t: 'sub', children: parseMathJs(innerSub) });
+        continue;
+      }
+      if (str.slice(i, i + 5) === 'sqrt(') {
+        flush();
+        i += 4;
+        var innerSqrt = readGroup();
+        nodes.push({ t: 'sqrt', children: parseMathJs(innerSqrt) });
+        continue;
+      }
+      if (str.slice(i, i + 5) === 'frac(') {
+        flush();
+        i += 4;
+        var innerFrac = readGroup();
+        var parts = splitTopLevelComma(innerFrac);
+        nodes.push({ t: 'frac', num: parseMathJs(parts[0] || ''), den: parseMathJs(parts[1] || '') });
+        continue;
+      }
+      buffer += str[i];
+      i++;
+    }
+    flush();
+    return nodes;
+  }
+
+  function renderMathNodes(nodes, container) {
+    nodes.forEach(function (node) {
+      if (node.t === 'text') {
+        container.appendChild(document.createTextNode(node.text));
+      } else if (node.t === 'sup') {
+        var sup = document.createElement('sup');
+        sup.style.fontSize = '0.75em';
+        renderMathNodes(node.children, sup);
+        container.appendChild(sup);
+      } else if (node.t === 'sub') {
+        var sub = document.createElement('sub');
+        sub.style.fontSize = '0.75em';
+        renderMathNodes(node.children, sub);
+        container.appendChild(sub);
+      } else if (node.t === 'sqrt') {
+        var wrap = document.createElement('span');
+        wrap.style.display = 'inline-flex';
+        wrap.style.alignItems = 'flex-start';
+        var rad = document.createElement('span');
+        rad.style.fontSize = '1.1em';
+        rad.style.lineHeight = '1';
+        rad.textContent = '√';
+        var inner = document.createElement('span');
+        inner.style.borderTop = '1.5px solid currentColor';
+        inner.style.paddingLeft = '2px';
+        inner.style.paddingTop = '1px';
+        renderMathNodes(node.children, inner);
+        wrap.appendChild(rad);
+        wrap.appendChild(inner);
+        container.appendChild(wrap);
+      } else if (node.t === 'frac') {
+        var fwrap = document.createElement('span');
+        fwrap.style.display = 'inline-flex';
+        fwrap.style.flexDirection = 'column';
+        fwrap.style.alignItems = 'center';
+        fwrap.style.verticalAlign = 'middle';
+        fwrap.style.margin = '0 2px';
+        fwrap.style.fontSize = '0.92em';
+        fwrap.style.lineHeight = '1.15';
+        var numEl = document.createElement('span');
+        numEl.style.padding = '0 3px';
+        renderMathNodes(node.num, numEl);
+        var line = document.createElement('span');
+        line.style.borderTop = '1.5px solid currentColor';
+        line.style.width = '100%';
+        var denEl = document.createElement('span');
+        denEl.style.padding = '0 3px';
+        renderMathNodes(node.den, denEl);
+        fwrap.appendChild(numEl);
+        fwrap.appendChild(line);
+        fwrap.appendChild(denEl);
+        container.appendChild(fwrap);
+      }
+    });
+  }
+
+  function renderMathInto(el, str) {
+    el.innerHTML = '';
+    if (!RUMUS) { el.textContent = String(str == null ? '' : str); return; }
+    renderMathNodes(parseMathJs(str), el);
+  }
+
+  function simpanProgress() {
+    try {
+      var nama = document.getElementById('nama') ? document.getElementById('nama').value.trim() : '';
+      var kelas = document.getElementById('kelas') ? document.getElementById('kelas').value.trim() : '';
+      var data = {
+        nama: nama,
+        kelas: kelas,
+        waktuMulai: waktuMulai,
+        questions: QUESTIONS,
+        answers: answers,
+        raguSet: raguSet,
+        currentIndex: currentIndex,
+        jumlahPelanggaran: jumlahPelanggaran,
+        logPelanggaran: logPelanggaran,
+        sudahMulai: sudahMulai,
+        sudahTerkirim: sudahTerkirim,
+        savedAt: Date.now()
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* localStorage tidak tersedia, abaikan */ }
+  }
+
+  function muatProgress() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.sudahMulai || data.sudahTerkirim) return null;
+      if (!Array.isArray(data.questions) || data.questions.length === 0) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function hapusProgress() {
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* abaikan */ }
+  }
+
+  function tampilkanLayarUjian() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('cbtArea').style.display = 'flex';
+    if (ANTI_CURANG) { mintaFullscreen(); pasangWatermark(); }
+    mulaiLaporan();
+    buildNavGrid();
+    renderQuestion(currentIndex);
+    updatePelanggaranBox();
+    startTimer();
+  }
+
+  function cekProgressTersimpan() {
+    var data = muatProgress();
+    var box = document.getElementById('resumeBox');
+    if (!data) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var labelNama = data.nama ? (data.nama + (data.kelas ? ' (' + data.kelas + ')' : '')) : 'sesi sebelumnya';
+    box.innerHTML =
+      '<b>Ditemukan progres ujian yang belum selesai</b><br/>' +
+      'Atas nama <b>' + labelNama + '</b>, terakhir tersimpan ' + new Date(data.savedAt).toLocaleTimeString() + '.' +
+      ' Jika ini bukan Anda, pilih "Mulai Ujian Baru".' +
+      '<div class="resume-btns">' +
+        '<button class="resume-btn-lanjut" onclick="lanjutkanUjian()">Lanjutkan Ujian Ini</button>' +
+        '<button class="resume-btn-baru" onclick="mulaiUjianBaru()">Mulai Ujian Baru</button>' +
+      '</div>';
+    if (data.nama && document.getElementById('nama')) document.getElementById('nama').value = data.nama;
+    if (data.kelas && document.getElementById('kelas')) document.getElementById('kelas').value = data.kelas;
+  }
+
+  function lanjutkanUjian() {
+    var data = muatProgress();
+    if (!data) return;
+    QUESTIONS = data.questions;
+    TOTAL_SOAL = QUESTIONS.length;
+    answers = data.answers || new Array(TOTAL_SOAL).fill("");
+    raguSet = data.raguSet || {};
+    currentIndex = Math.min(data.currentIndex || 0, TOTAL_SOAL - 1);
+    jumlahPelanggaran = data.jumlahPelanggaran || 0;
+    logPelanggaran = data.logPelanggaran || [];
+    waktuMulai = data.waktuMulai;
+    sudahMulai = true;
+    if (DURATION_SECONDS > 0 && waktuMulai) {
+      var terlewat = Math.floor((Date.now() - waktuMulai) / 1000);
+      remainingSeconds = Math.max(0, DURATION_SECONDS - terlewat);
+    } else {
+      remainingSeconds = DURATION_SECONDS;
+    }
+    document.getElementById('resumeBox').style.display = 'none';
+    tampilkanLayarUjian();
+    if (remainingSeconds <= 0 && DURATION_SECONDS > 0) {
+      kuncSemuaInput();
+      kirimJawaban(true);
+    } else if (ANTI_CURANG && BATAS_PELANGGARAN > 0 && jumlahPelanggaran >= BATAS_PELANGGARAN) {
+      kuncSemuaInput();
+      kirimJawaban(true, true);
+      window.setTimeout(function () {
+        alert('Ujian ini sebelumnya sudah melewati batas pelanggaran. Jawaban Anda dikirim otomatis dan halaman akan ditutup.');
+      }, 200);
+    }
+  }
+
+  function mulaiUjianBaru() {
+    hapusProgress();
+    document.getElementById('resumeBox').style.display = 'none';
+    mulaiUjian();
+  }
+
+  function kocokArray(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function acakOpsiSoal(soal) {
+    if (soal.tipe !== 'pg' || !soal.opsi || soal.opsi.length === 0) return soal;
+    var opsiAcak = kocokArray(soal.opsi);
+    var hurufBaru = ['A', 'B', 'C', 'D', 'E'];
+    var indeksKunciBaru = -1;
+    for (var i = 0; i < opsiAcak.length; i++) {
+      if (opsiAcak[i].huruf === soal.kunci) { indeksKunciBaru = i; break; }
+    }
+    var opsiBaru = opsiAcak.map(function (o, i) { return { huruf: hurufBaru[i], teks: o.teks, gambar: o.gambar || null }; });
+    return {
+      id: soal.id,
+      tipe: soal.tipe,
+      teks: soal.teks,
+      gambar: soal.gambar || null,
+      materi: soal.materi || '',
+      submateri: soal.submateri || '',
+      opsi: opsiBaru,
+      kunci: indeksKunciBaru >= 0 ? hurufBaru[indeksKunciBaru] : soal.kunci
+    };
+  }
+
+  function distribusiMerataJS(kandidat, n, submateriKeys) {
+    if (n <= 0 || submateriKeys.length === 0) return [];
+    var grouped = {};
+    submateriKeys.forEach(function (sm) {
+      grouped[sm] = kocokArray(kandidat.filter(function (c) { return c.submateri === sm; }));
+    });
+    var k = submateriKeys.length;
+    var base = Math.floor(n / k);
+    var remainder = n % k;
+    var urutan = kocokArray(submateriKeys.slice());
+    var jatah = {};
+    urutan.forEach(function (sm, idx) {
+      jatah[sm] = base + (idx < remainder ? 1 : 0);
+    });
+    var hasil = [];
+    var kekurangan = 0;
+    var sisaPool = [];
+    urutan.forEach(function (sm) {
+      var avail = grouped[sm] || [];
+      var want = jatah[sm];
+      var ambil = avail.slice(0, want);
+      hasil = hasil.concat(ambil);
+      if (ambil.length < want) kekurangan += (want - ambil.length);
+      sisaPool = sisaPool.concat(avail.slice(want));
+    });
+    if (kekurangan > 0 && sisaPool.length > 0) {
+      hasil = hasil.concat(kocokArray(sisaPool).slice(0, kekurangan));
+    }
+    return hasil;
+  }
+
+  function pilihSoalJenis(jenisKey) {
+    var terpilih = [];
+    ['mudah', 'sedang', 'sukar'].forEach(function (tk) {
+      var n = (TARGET[jenisKey] && TARGET[jenisKey][tk]) || 0;
+      var kandidatTingkat = (POOL[jenisKey] && POOL[jenisKey][tk]) || [];
+      if (SUBMATERI_AKTIF.length > 0) {
+        terpilih = terpilih.concat(distribusiMerataJS(kandidatTingkat, n, SUBMATERI_AKTIF));
+      } else {
+        terpilih = terpilih.concat(kocokArray(kandidatTingkat).slice(0, n));
+      }
+    });
+    return terpilih;
+  }
+
+  function susunSoalUntukSiswa() {
+    if (MODE_SOAL === 'sama') {
+      // Soal, urutan soal, dan urutan opsi A-E dikunci sama persis untuk semua
+      // siswa (tidak ada pengacakan sama sekali) — sudah disiapkan saat guru
+      // mengunduh file ini.
+      SECTION_BREAK = SECTION_BREAK_TETAP;
+      return SOAL_TETAP;
+    }
+    var pgArr = pilihSoalJenis('pg');
+    var esaiArr = pilihSoalJenis('esai');
+    var terpilih;
+    if (KELOMPOKKAN_JENIS) {
+      pgArr = kocokArray(pgArr);
+      esaiArr = kocokArray(esaiArr);
+      terpilih = pgArr.concat(esaiArr);
+      SECTION_BREAK = (pgArr.length > 0 && esaiArr.length > 0) ? pgArr.length : -1;
+    } else {
+      terpilih = kocokArray(pgArr.concat(esaiArr));
+      SECTION_BREAK = -1;
+    }
+    return terpilih.map(acakOpsiSoal);
+  }
+
+  function buildNavGrid() {
+    var grid = document.getElementById('navGrid');
+    grid.innerHTML = "";
+    for (var i = 0; i < TOTAL_SOAL; i++) {
+      if (i === SECTION_BREAK) {
+        var divider = document.createElement('div');
+        divider.className = 'nav-divider';
+        divider.textContent = 'Bagian B: Esai';
+        grid.appendChild(divider);
+      }
+      var btn = document.createElement('button');
+      btn.className = 'nav-btn';
+      btn.id = 'nav-' + i;
+      btn.textContent = (i + 1);
+      btn.onclick = (function (idx) { return function () { goTo(idx); }; })(i);
+      grid.appendChild(btn);
+    }
+  }
+
+  function refreshNavButton(i) {
+    var btn = document.getElementById('nav-' + i);
+    if (!btn) return;
+    btn.className = 'nav-btn';
+    if (raguSet[i]) btn.className += ' ragu';
+    else if (answers[i] && answers[i].trim() !== '') btn.className += ' answered';
+    if (i === currentIndex) btn.className += ' current';
+  }
+
+  function refreshAllNav() {
+    for (var i = 0; i < TOTAL_SOAL; i++) refreshNavButton(i);
+    refreshRingkasan();
+  }
+
+  function refreshRingkasan() {
+    var terjawab = 0, ragu = 0;
+    for (var j = 0; j < TOTAL_SOAL; j++) {
+      if (answers[j] && String(answers[j]).trim() !== '') terjawab++;
+      if (raguSet[j]) ragu++;
+    }
+    document.getElementById('summaryText').innerHTML =
+      'Terjawab: ' + terjawab + ' / ' + TOTAL_SOAL + '<br/>Ragu-ragu: ' + ragu + '<br/>Belum dijawab: ' + (TOTAL_SOAL - terjawab);
+  }
+
+  // Memasang gambar (soal atau opsi). Bila tautan gambar Drive gagal dimuat, coba format thumbnail Drive.
+  function pasangGambar(imgEl, sumber) {
+    imgEl.referrerPolicy = 'no-referrer';
+    imgEl.dataset.fb = '';
+    imgEl.onerror = function () {
+      var p = imgEl.src.indexOf('/d/');
+      if (p >= 0 && !imgEl.dataset.fb) {
+        imgEl.dataset.fb = '1';
+        imgEl.src = 'https://drive.google.com/thumbnail?id=' + imgEl.src.slice(p + 3).split(/[?#]/)[0] + '&sz=w1100';
+      }
+    };
+    imgEl.src = sumber;
+  }
+
+  function buildJawabanArea(idx) {
+    var q = QUESTIONS[idx];
+    var area = document.getElementById('jawabanArea');
+    area.innerHTML = '';
+    if (q.tipe === 'pg' && q.opsi && q.opsi.length > 0) {
+      var list = document.createElement('div');
+      list.className = 'opsi-list';
+      q.opsi.forEach(function (o) {
+        var item = document.createElement('label');
+        item.className = 'opsi-item' + (answers[idx] === o.huruf ? ' dipilih' : '');
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'opsi-' + idx;
+        radio.value = o.huruf;
+        radio.checked = answers[idx] === o.huruf;
+        radio.addEventListener('change', function (huruf) {
+          return function () {
+            answers[idx] = huruf;
+            buildJawabanArea(idx);
+            refreshNavButton(idx);
+            refreshRingkasan();
+            simpanProgress();
+          };
+        }(o.huruf));
+        var huruf = document.createElement('span');
+        huruf.className = 'opsi-huruf';
+        huruf.textContent = o.huruf + '.';
+        var teksSpan = document.createElement('span');
+        teksSpan.className = 'opsi-isi';
+        var teksOpsi = document.createElement('span');
+        renderMathInto(teksOpsi, o.teks || '');
+        teksSpan.appendChild(teksOpsi);
+        if (o.gambar) {
+          var imgOpsi = document.createElement('img');
+          imgOpsi.className = 'opsi-img';
+          imgOpsi.alt = 'Gambar opsi ' + o.huruf;
+          pasangGambar(imgOpsi, o.gambar);
+          teksSpan.appendChild(imgOpsi);
+        }
+        item.appendChild(radio);
+        item.appendChild(huruf);
+        item.appendChild(teksSpan);
+        list.appendChild(item);
+      });
+      area.appendChild(list);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.className = 'jawaban-input';
+      textarea.id = 'jawabanInput';
+      textarea.rows = 4;
+      textarea.placeholder = 'Tulis jawaban Anda di sini...';
+      textarea.value = answers[idx] || '';
+      textarea.addEventListener('input', function () {
+        answers[idx] = this.value;
+        refreshNavButton(idx);
+        refreshRingkasan();
+        clearTimeout(window.__bsfSaveTimeout);
+        window.__bsfSaveTimeout = setTimeout(simpanProgress, 400);
+      });
+      area.appendChild(textarea);
+    }
+  }
+
+  function renderQuestion(idx) {
+    document.getElementById('progressText').textContent = 'Soal ' + (idx + 1) + ' dari ' + TOTAL_SOAL;
+    var labelEl = document.getElementById('sectionLabel');
+    if (SECTION_BREAK >= 0) {
+      labelEl.style.display = 'inline-block';
+      labelEl.textContent = idx < SECTION_BREAK ? 'Bagian A: Pilihan Ganda' : 'Bagian B: Esai';
+    } else {
+      labelEl.style.display = 'none';
+    }
+    renderMathInto(document.getElementById('soalText'), QUESTIONS[idx].teks);
+    var imgEl = document.getElementById('soalImage');
+    if (QUESTIONS[idx].gambar) {
+      pasangGambar(imgEl, QUESTIONS[idx].gambar);
+      imgEl.style.display = 'block';
+    } else {
+      imgEl.onerror = null;
+      imgEl.src = '';
+      imgEl.style.display = 'none';
+    }
+    buildJawabanArea(idx);
+    document.getElementById('prevBtn').disabled = idx === 0;
+    document.getElementById('nextBtn').disabled = idx === TOTAL_SOAL - 1;
+    var raguBtn = document.getElementById('raguBtn');
+    raguBtn.className = 'btn btn-ragu' + (raguSet[idx] ? ' active' : '');
+    refreshAllNav();
+  }
+
+  function saveCurrentAnswer() {
+    var ta = document.getElementById('jawabanInput');
+    if (ta) answers[currentIndex] = ta.value;
+  }
+
+  function hitungSkor() {
+    var benar = 0;
+    var totalPg = 0;
+    for (var i = 0; i < TOTAL_SOAL; i++) {
+      var q = QUESTIONS[i];
+      if (q.tipe === 'pg' && q.kunci) {
+        totalPg++;
+        if (answers[i] === q.kunci) benar++;
+      }
+    }
+    var skor = totalPg > 0 ? Math.round((benar / totalPg) * 100) : null;
+    return { benar: benar, totalPg: totalPg, skor: skor };
+  }
+
+  // Rekap capaian per submateri (atau per materi bila soal tidak punya submateri), hanya soal pilihan ganda.
+  function hitungRekapMateri() {
+    var kel = {};
+    var urut = [];
+    for (var i = 0; i < TOTAL_SOAL; i++) {
+      var q = QUESTIONS[i];
+      if (q.tipe !== 'pg' || !q.kunci) continue;
+      var kunciGrup = (q.materi || '') + '||' + (q.submateri || '');
+      if (!kel[kunciGrup]) {
+        kel[kunciGrup] = { label: q.submateri || q.materi || 'Tanpa materi', induk: q.submateri ? (q.materi || '') : '', benar: 0, total: 0 };
+        urut.push(kunciGrup);
+      }
+      kel[kunciGrup].total++;
+      if (answers[i] === q.kunci) kel[kunciGrup].benar++;
+    }
+    var hasil = urut.map(function (k) {
+      var g = kel[k];
+      g.persen = Math.round((g.benar / g.total) * 100);
+      return g;
+    });
+    hasil.sort(function (a, b) { return a.persen - b.persen; });
+    return hasil;
+  }
+
+  function tampilRekapMateri() {
+    var box = document.getElementById('rekapBox');
+    if (!box) return;
+    var data = hitungRekapMateri();
+    if (data.length === 0) { box.style.display = 'none'; return; }
+    box.innerHTML = '';
+    var judul = document.createElement('h3');
+    judul.textContent = 'Rekap capaian per submateri';
+    box.appendChild(judul);
+    var ket = document.createElement('div');
+    ket.className = 'rekap-ket';
+    ket.textContent = 'Diurutkan dari yang paling perlu dipelajari lagi. Gunakan sebagai panduan belajar ulang.';
+    box.appendChild(ket);
+    data.forEach(function (g) {
+      var warna, status;
+      if (g.persen <= 50) { warna = '#D6453D'; status = 'Perlu dipelajari lagi'; }
+      else if (g.persen <= 70) { warna = '#E0A030'; status = 'Perlu diperkuat'; }
+      else { warna = '#2F9E6B'; status = 'Sudah dipahami'; }
+      var baris = document.createElement('div');
+      baris.className = 'rekap-baris';
+      var atas = document.createElement('div');
+      atas.className = 'rekap-atas';
+      var kiri = document.createElement('span');
+      kiri.textContent = g.label;
+      if (g.induk) {
+        var ind = document.createElement('span');
+        ind.className = 'rekap-induk';
+        ind.textContent = ' (' + g.induk + ')';
+        kiri.appendChild(ind);
+      }
+      var kanan = document.createElement('span');
+      kanan.textContent = g.persen + '% (' + g.benar + '/' + g.total + ')';
+      atas.appendChild(kiri);
+      atas.appendChild(kanan);
+      var bar = document.createElement('div');
+      bar.className = 'rekap-bar';
+      var isi = document.createElement('div');
+      isi.className = 'rekap-isi';
+      isi.style.width = g.persen + '%';
+      isi.style.background = warna;
+      bar.appendChild(isi);
+      var st = document.createElement('div');
+      st.className = 'rekap-status';
+      st.style.color = warna;
+      st.textContent = status;
+      baris.appendChild(atas);
+      baris.appendChild(bar);
+      baris.appendChild(st);
+      box.appendChild(baris);
+    });
+    box.style.display = 'block';
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= TOTAL_SOAL) return;
+    saveCurrentAnswer();
+    currentIndex = idx;
+    renderQuestion(currentIndex);
+    simpanProgress();
+  }
+
+  function toggleRagu() {
+    if (raguSet[currentIndex]) delete raguSet[currentIndex];
+    else raguSet[currentIndex] = true;
+    renderQuestion(currentIndex);
+    simpanProgress();
+  }
+
+  function formatWaktu(totalDetik) {
+    var m = Math.floor(totalDetik / 60);
+    var s = totalDetik % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function updateTimerDisplay() {
+    var el = document.getElementById('timerValue');
+    el.textContent = formatWaktu(Math.max(0, remainingSeconds));
+    el.className = 'timer-value' + (remainingSeconds <= 300 ? ' warning' : '');
+  }
+
+  function kuncSemuaInput() {
+    var kontrol = document.getElementById('jawabanArea').querySelectorAll('input, textarea');
+    for (var k = 0; k < kontrol.length; k++) kontrol[k].disabled = true;
+    document.getElementById('prevBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    document.getElementById('raguBtn').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+    var navBtns = document.querySelectorAll('.nav-btn');
+    for (var i = 0; i < navBtns.length; i++) navBtns[i].disabled = true;
+  }
+
+  function startTimer() {
+    var bar = document.getElementById('timerBar');
+    if (DURATION_SECONDS <= 0) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    updateTimerDisplay();
+    timerInterval = setInterval(function () {
+      remainingSeconds--;
+      updateTimerDisplay();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        kuncSemuaInput();
+        if (!sudahTerkirim) {
+          alert('Waktu pengerjaan telah habis. Jawaban akan otomatis dikirim.');
+          kirimJawaban(true);
+        }
+      }
+    }, 1000);
+  }
+
+  // ===== Laporan status ke guru (pemantauan langsung) =====
+  var sidSiswa = '';
+  var laporanTimer = null;
+  function ambilSid() {
+    try {
+      var s = window.localStorage.getItem(STORAGE_KEY + '-sid');
+      if (!s) {
+        s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        window.localStorage.setItem(STORAGE_KEY + '-sid', s);
+      }
+      return s;
+    } catch (e) {
+      if (!sidSiswa) sidSiswa = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      return sidSiswa;
+    }
+  }
+  function hitungDijawab() {
+    var n = 0;
+    for (var i = 0; i < TOTAL_SOAL; i++) if (answers[i] && String(answers[i]).trim() !== '') n++;
+    return n;
+  }
+  function laporStatus(status, ekstra) {
+    if (!PANTAU_AKTIF || !APPS_SCRIPT_URL || !UJIAN_ID || !sudahMulai) return;
+    try {
+      var body = {
+        aksi: 'status',
+        ujian: UJIAN_ID,
+        judul: JUDUL_UJIAN,
+        sid: ambilSid(),
+        nama: document.getElementById('nama') ? document.getElementById('nama').value.trim() : '',
+        kelas: document.getElementById('kelas') ? document.getElementById('kelas').value.trim() : '',
+        status: status,
+        dijawab: hitungDijawab(),
+        total: TOTAL_SOAL,
+        pelanggaran: jumlahPelanggaran,
+        batas: ANTI_CURANG ? BATAS_PELANGGARAN : 0,
+        sisa: DURATION_SECONDS > 0 ? Math.max(0, remainingSeconds) : -1
+      };
+      if (ekstra) for (var k in ekstra) body[k] = ekstra[k];
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) { /* pemantauan tidak boleh mengganggu ujian */ }
+  }
+  function mulaiLaporan() {
+    if (!PANTAU_AKTIF || !APPS_SCRIPT_URL || laporanTimer) return;
+    laporStatus('mulai');
+    laporanTimer = setInterval(function () {
+      if (sudahTerkirim) { clearInterval(laporanTimer); laporanTimer = null; return; }
+      laporStatus('jalan');
+    }, 20000);
+  }
+  function hentikanLaporan() {
+    if (laporanTimer) { clearInterval(laporanTimer); laporanTimer = null; }
+  }
+
+  function updatePelanggaranBox() {
+    var box = document.getElementById('pelanggaranBox');
+    if (!ANTI_CURANG) { box.className = 'pelanggaran-box'; return; }
+    box.className = 'pelanggaran-box tampil';
+    box.textContent = 'Pelanggaran terdeteksi: ' + jumlahPelanggaran + (BATAS_PELANGGARAN > 0 ? ' / ' + BATAS_PELANGGARAN : '');
+  }
+
+  function tutupHalamanOtomatis() {
+    // Percobaan menutup tab/halaman secara otomatis. Sebagian besar browser
+    // modern HANYA mengizinkan window.close() untuk tab yang dibuka lewat
+    // script, sehingga pada banyak kasus (file dibuka langsung oleh siswa)
+    // percobaan ini akan gagal secara diam-diam. Karena itu disediakan juga
+    // pesan cadangan yang meminta siswa menutup halaman secara manual.
+    window.setTimeout(function () {
+      try { window.close(); } catch (e) { /* diabaikan */ }
+      window.setTimeout(function () {
+        if (!document.hidden) {
+          var el = document.getElementById('successMsg');
+          if (el && !document.getElementById('tutupManualNote')) {
+            var note = document.createElement('div');
+            note.id = 'tutupManualNote';
+            note.style.marginTop = '10px';
+            note.style.fontWeight = '400';
+            note.style.fontSize = '13px';
+            note.textContent = 'Browser Anda tidak mengizinkan halaman ini ditutup secara otomatis. Silakan tutup tab/aplikasi ini sekarang.';
+            el.appendChild(note);
+          }
+        }
+      }, 500);
+    }, 1200);
+  }
+
+  function tampilStatusKirim(teks) {
+    var box = document.getElementById('pelanggaranBox');
+    if (!box) return;
+    box.className = 'pelanggaran-box tampil';
+    box.textContent = teks;
+  }
+
+  var jedaPelanggaranHingga = 0;
+  function catatPelanggaran(alasan) {
+    if (!ANTI_CURANG || !sudahMulai || sudahTerkirim || sedangMengirim) return;
+    // satu kejadian sering memicu beberapa event sekaligus (pindah tab = blur + hidden),
+    // dan dialog peringatan sendiri membuat jendela kehilangan fokus; beri jeda agar tidak terhitung ganda
+    if (Date.now() < jedaPelanggaranHingga) return;
+    jedaPelanggaranHingga = Date.now() + 2500;
+    jumlahPelanggaran++;
+    logPelanggaran.push(alasan + ' (' + new Date().toLocaleTimeString() + ')');
+    updatePelanggaranBox();
+    simpanProgress();
+    laporStatus('jalan');
+    if (BATAS_PELANGGARAN > 0 && jumlahPelanggaran >= BATAS_PELANGGARAN) {
+      kuncSemuaInput();
+      kirimJawaban(true, true);
+      window.setTimeout(function () {
+        alert('Anda telah melewati batas pelanggaran (' + jumlahPelanggaran + 'x). Jawaban sedang dikirim otomatis dan halaman ini akan ditutup.');
+      }, 200);
+    } else {
+      var sisaKesempatan = BATAS_PELANGGARAN > 0 ? BATAS_PELANGGARAN - jumlahPelanggaran : null;
+      var pesanSisa = sisaKesempatan === 1
+        ? ' Ini adalah kesempatan terakhir Anda sebelum jawaban otomatis dikirim dan halaman ditutup.'
+        : (sisaKesempatan !== null ? ' Sisa kesempatan sebelum jawaban otomatis dikirim: ' + sisaKesempatan + 'x.' : '');
+      window.setTimeout(function () {
+        alert('Peringatan: "' + alasan + '" tercatat sebagai pelanggaran (' + jumlahPelanggaran + (BATAS_PELANGGARAN > 0 ? '/' + BATAS_PELANGGARAN : '') + ').' + pesanSisa + ' Tetap berada di halaman ujian.');
+        jedaPelanggaranHingga = Date.now() + 2000;
+        bacaUkuranDasar();
+      }, 200);
+    }
+  }
+
+  // Watermark nama + kelas + tanggal siswa: tulisan miring berulang yang melintang di atas teks soal
+  // sampai semua opsi, supaya screenshot yang bocor bisa dilacak ke pemiliknya.
+  var wmLabel = '';
+  function pasangWatermark() {
+    var namaEl = document.getElementById('nama'), kelasEl = document.getElementById('kelas');
+    var label = (namaEl ? namaEl.value.trim() : '') + (kelasEl && kelasEl.value.trim() ? ' - ' + kelasEl.value.trim() : '');
+    if (!label) label = 'PESERTA UJIAN';
+    wmLabel = label + ' | ' + new Date().toLocaleDateString('id-ID');
+    var area = document.getElementById('areaSoal');
+    if (!area || document.getElementById('watermarkSiswa')) return;
+    var aman = wmLabel.replace(/[&<>"']/g, ' ');
+    // Satu tulisan miring per ubin, ubin dibuat renggang agar tidak ramai di mata
+    // Ukuran huruf 28px di layar lebar; mengecil otomatis di HP agar nama tidak terpotong
+    var lebarArea = area.clientWidth || (window.innerWidth - 60);
+    var fs = Math.max(15, Math.min(28, Math.floor((lebarArea - 50) / (aman.length * 0.6))));
+    var panjang = Math.round(aman.length * fs * 0.52);
+    var lebar = panjang + 50;
+    // Satu tulisan miring per ubin; tinggi ubin = tinggi naik tulisan + sedikit jarak. Baris tulisan
+    // tersusun sejajar tanpa saling menumpuk, namun tetap melintasi setiap baris teks soal dan setiap opsi.
+    var tinggi = Math.round(panjang * 0.31) + fs + 26;
+    var yDasar = tinggi - 12;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lebar + '" height="' + tinggi + '">' +
+      '<text x="14" y="' + yDasar + '" transform="rotate(-18 14 ' + yDasar + ')" font-family="Arial, sans-serif" font-size="' + fs + '" font-weight="700" fill="rgba(236,72,153,0.22)">' + aman + '</text></svg>';
+    var el = document.createElement('div');
+    el.id = 'watermarkSiswa';
+    el.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    area.appendChild(el);
+  }
+
+  var ukuranDasarW = 0, ukuranDasarH = 0;
+  function bacaUkuranDasar() {
+    // dipanggil setelah layar stabil (fullscreen masuk/keluar, dialog tertutup)
+    window.setTimeout(function () { ukuranDasarW = window.innerWidth; ukuranDasarH = window.innerHeight; }, 800);
+  }
+  function tutupLayarSementara(tampil) {
+    var el = document.getElementById('tutupLayar');
+    if (!el) return;
+    if (tampil && sudahMulai && !sudahTerkirim) el.className = 'tampil';
+    else el.className = '';
+  }
+  function pasangPemantauAntiCurang() {
+    if (!ANTI_CURANG) return;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { tutupLayarSementara(true); catatPelanggaran('Berpindah tab atau aplikasi lain'); }
+      else tutupLayarSementara(false);
+    });
+    // Jendela kehilangan fokus: alt-tab, panel notifikasi, jendela mengambang, alat tangkap layar
+    window.addEventListener('blur', function () {
+      tutupLayarSementara(true);
+      window.setTimeout(function () {
+        if (!document.hasFocus() && sudahMulai && !sudahTerkirim) catatPelanggaran('Keluar dari jendela ujian (aplikasi lain, jendela mengambang, atau alat tangkap layar)');
+      }, 700);
+    });
+    window.addEventListener('focus', function () { tutupLayarSementara(false); });
+    // Split screen / jendela diperkecil: lebar atau tinggi layar menyusut tajam
+    bacaUkuranDasar();
+    document.addEventListener('fullscreenchange', bacaUkuranDasar);
+    window.addEventListener('orientationchange', bacaUkuranDasar);
+    window.addEventListener('resize', function () {
+      if (!sudahMulai || sudahTerkirim || !ukuranDasarW) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var fokusKetik = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+      var lebarMenyusut = w < ukuranDasarW * 0.85;
+      var tinggiMenyusut = !fokusKetik && h < ukuranDasarH * 0.7;
+      if (lebarMenyusut || tinggiMenyusut) {
+        catatPelanggaran('Tampilan layar diubah (split screen / ukuran jendela diperkecil)');
+      }
+    });
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.addEventListener('copy', function (e) { e.preventDefault(); });
+    document.addEventListener('cut', function (e) { e.preventDefault(); });
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'F12' || (e.ctrlKey && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) || (e.ctrlKey && (k === 'u' || k === 'p' || k === 's'))) {
+        e.preventDefault();
+      }
+      // pintasan screenshot: PrintScreen, Win+Shift+S, Cmd+Shift+3/4/5
+      var tombolShot = k === 'PrintScreen' || k === 'Snapshot' ||
+        (e.shiftKey && (e.metaKey || e.ctrlKey) && (k === 's' || k === 'S')) ||
+        (e.metaKey && e.shiftKey && (k === '3' || k === '4' || k === '5' || k === '#' || k === '$' || k === '%'));
+      if (tombolShot) {
+        e.preventDefault();
+        tutupLayarSementara(true);
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(' '); } catch (err) { /* diabaikan */ }
+        window.setTimeout(function () { if (document.hasFocus()) tutupLayarSementara(false); }, 1500);
+        catatPelanggaran('Percobaan mengambil screenshot');
+      }
+    });
+    document.addEventListener('keyup', function (e) {
+      if (e.key === 'PrintScreen' || e.key === 'Snapshot') {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(' '); } catch (err) { /* diabaikan */ }
+        catatPelanggaran('Percobaan mengambil screenshot');
+      }
+    });
+  }
+
+  function mintaFullscreen() {
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      try { req.call(el); } catch (e) { /* diabaikan jika ditolak browser */ }
+    }
+  }
+
+  function mulaiUjian() {
+    var nama = document.getElementById('nama').value.trim();
+    var kelas = document.getElementById('kelas').value.trim();
+    var err = document.getElementById('startErr');
+    if (!nama || !kelas) {
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    sudahMulai = true;
+    QUESTIONS = susunSoalUntukSiswa();
+    TOTAL_SOAL = QUESTIONS.length;
+    answers = new Array(TOTAL_SOAL).fill("");
+    currentIndex = 0;
+    waktuMulai = Date.now();
+    tampilkanLayarUjian();
+    simpanProgress();
+  }
+
+  async function kirimJawaban(auto, tutupOtomatis, percobaan) {
+    if (sedangMengirim || sudahTerkirim) return;
+    percobaan = percobaan || 0;
+    saveCurrentAnswer();
+    var nama = document.getElementById('nama').value.trim();
+    var kelas = document.getElementById('kelas').value.trim();
+
+    if (!auto) {
+      var belumDijawab = 0;
+      for (var i = 0; i < TOTAL_SOAL; i++) if (!answers[i] || String(answers[i]).trim() === '') belumDijawab++;
+      if (belumDijawab > 0) {
+        var lanjut = confirm('Masih ada ' + belumDijawab + ' soal belum dijawab. Tetap kirim jawaban?');
+        if (!lanjut) return;
+      }
+    }
+
+    var koreksi = hitungSkor();
+
+    if (!APPS_SCRIPT_URL) {
+      if (!auto) alert('Formulir ini belum terhubung ke spreadsheet. Hubungi guru Anda.');
+      if (tutupOtomatis) {
+        kuncSemuaInput();
+        sudahTerkirim = true;
+        hapusProgress();
+        if (timerInterval) clearInterval(timerInterval);
+        alert('Ujian dihentikan karena pelanggaran melewati batas. Formulir ini belum terhubung ke spreadsheet sehingga jawaban tidak dapat dikirim otomatis. Hubungi guru Anda, lalu tutup halaman ini.');
+        tutupHalamanOtomatis();
+      }
+      return;
+    }
+
+    sedangMengirim = true;
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+
+    var raguList = [];
+    for (var k = 0; k < TOTAL_SOAL; k++) if (raguSet[k]) raguList.push(k + 1);
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          nama: nama,
+          kelas: kelas,
+          waktu: new Date().toISOString(),
+          jawaban: QUESTIONS.map(function (q, ix) {
+            var a = answers[ix];
+            if (q.tipe === 'pg' && (a === undefined || a === null || a === '')) return '-';
+            return a === undefined || a === null ? '' : a;
+          }),
+          skorPg: koreksi.skor,
+          benarPg: koreksi.benar,
+          totalPg: koreksi.totalPg,
+          raguRagu: raguList,
+          jumlahPelanggaran: jumlahPelanggaran,
+          logPelanggaran: logPelanggaran,
+          soalId: QUESTIONS.map(function (q) { return q.id; }),
+          soalTeks: QUESTIONS.map(function (q) { return q.teks; }),
+          soalMateri: QUESTIONS.map(function (q) { return q.materi || ''; }),
+          soalSubmateri: QUESTIONS.map(function (q) { return q.submateri || ''; }),
+          kunciBaris: QUESTIONS.map(function (q) { return q.tipe === 'pg' ? (q.kunci || '') : 'ESAI'; })
+        })
+      });
+      sudahTerkirim = true;
+      hentikanLaporan();
+      laporStatus(tutupOtomatis ? 'dihentikan' : 'selesai', { skor: koreksi.skor, benar: koreksi.benar, totalPg: koreksi.totalPg });
+      hapusProgress();
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('cbtArea').style.display = 'none';
+      document.getElementById('timerBar').style.display = 'none';
+      if (koreksi.skor !== null) {
+        var skorBox = document.getElementById('skorBox');
+        skorBox.style.display = 'block';
+        if (TAMPILKAN_SKOR) {
+          skorBox.textContent = 'Skor pilihan ganda: ' + koreksi.skor + ' (benar ' + koreksi.benar + ' dari ' + koreksi.totalPg + ' soal pilihan ganda). Soal esai akan dinilai oleh guru Anda.';
+          tampilRekapMateri();
+        } else {
+          skorBox.textContent = 'Jawaban pilihan ganda dan esai Anda telah tercatat. Skor akan diumumkan oleh guru Anda.';
+        }
+      }
+      document.getElementById('successMsg').style.display = 'block';
+      if (tutupOtomatis) {
+        var teksSukses = document.getElementById('successMsgText');
+        if (teksSukses) {
+          teksSukses.textContent = 'Ujian dihentikan otomatis karena jumlah pelanggaran (keluar aplikasi/berpindah tab) telah melewati batas yang diizinkan. Jawaban Anda telah berhasil dikirim.';
+        }
+      }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+      if (tutupOtomatis) {
+        tutupHalamanOtomatis();
+      }
+    } catch (err) {
+      sedangMengirim = false;
+      if (auto && percobaan < MAKS_COBA_KIRIM) {
+        tampilStatusKirim('Pengiriman jawaban gagal. Pastikan internet aktif. Mencoba lagi otomatis (' + (percobaan + 1) + '/' + MAKS_COBA_KIRIM + ')...');
+        window.setTimeout(function () { kirimJawaban(true, tutupOtomatis, percobaan + 1); }, 5000);
+        return;
+      }
+      alert('Jawaban belum berhasil terkirim. Periksa koneksi internet Anda, lalu tekan tombol "Selesai & Kirim Jawaban".');
+      btn.disabled = false;
+      btn.textContent = 'Selesai & Kirim Jawaban';
+    }
+  }
+
+  pasangPemantauAntiCurang();
+  cekProgressTersimpan();
+</script>
+</body>
+</html>
