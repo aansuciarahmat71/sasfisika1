@@ -49,6 +49,28 @@
   .opsi-huruf { font-family:'JetBrains Mono', monospace; font-weight:700; color: var(--accent); flex-shrink:0; }
   .opsi-isi { flex:1; min-width:0; }
   .opsi-img { display:block; max-width:100%; max-height:220px; margin-top:6px; border-radius:4px; border:1px solid #DDD7C8; background:#fff; }
+  .modal-latar { position:fixed; left:0; top:0; right:0; bottom:0; z-index:100000; background:rgba(15,20,30,0.62); display:none; align-items:center; justify-content:center; padding:20px; }
+  .modal-latar.tampil { display:flex; }
+  .modal-kotak { background:#fff; border-radius:12px; max-width:460px; width:100%; overflow:hidden; box-shadow:0 18px 50px rgba(0,0,0,0.4); }
+  .modal-isi { padding:20px 22px 8px; font-size:14.5px; line-height:1.65; color:#1E2A3D; }
+  .modal-aksi { display:flex; gap:10px; padding:14px 22px 20px; flex-wrap:wrap; }
+  .modal-aksi button { flex:1; min-width:140px; border-radius:8px; padding:12px 14px; font-size:14px; font-weight:700; cursor:pointer; border:1px solid #1E2A3D; background:#fff; color:#1E2A3D; }
+  .modal-aksi button.utama { background:#1E2A3D; color:#fff; }
+  #modalPeringatan .modal-kotak { border:4px solid #C62828; }
+  #modalPeringatan .modal-kepala { background:#C62828; color:#fff; text-align:center; padding:16px 18px 14px; animation: berdenyut 1.1s ease-in-out infinite; }
+  #modalPeringatan .modal-judul { font-size:30px; font-weight:900; letter-spacing:2px; line-height:1.1; }
+  #modalPeringatan .modal-sub { font-size:14px; font-weight:700; margin-top:6px; }
+  #modalPeringatan .modal-isi { color:#8E1B1B; font-weight:700; background:#FFF1F0; }
+  #modalPeringatan .modal-aksi { background:#FFF1F0; }
+  #modalPeringatan .modal-aksi button.utama { background:#C62828; border-color:#C62828; }
+  @keyframes berdenyut { 0%,100% { background:#C62828; } 50% { background:#E53935; } }
+  .nisn-status { font-size:12.5px; margin:-4px 0 12px; font-weight:600; min-height:16px; }
+  .nisn-status.ok { color:#1F7A4D; }
+  .nisn-status.err { color:#C62828; }
+  input[readonly] { background:#F0EEE6; color:#3a4658; }
+  .kunci-box { background:#FDECEA; border:1px solid #E5584F; color:#7A1F1A; border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.7; margin-bottom:18px; }
+  .kunci-box button { background:#fff; border:1px solid #E5584F; color:#7A1F1A; border-radius:6px; padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer; margin-top:8px; }
+  .kunci-box input { padding:7px 10px; border:1px solid #E5584F; border-radius:6px; margin:8px 8px 0 0; }
   .rekap-box { background:#fff; border:1px solid #DDD7C8; border-radius:8px; padding:14px 16px; margin-top:14px; text-align:left; font-weight:400; color:var(--ink); }
   .rekap-box h3 { margin:0 0 4px; font-size:14.5px; }
   .rekap-box .rekap-ket { font-size:12px; color:#5a6b85; margin-bottom:10px; line-height:1.5; }
@@ -87,7 +109,7 @@
   .jawaban-input { -webkit-user-select:text; user-select:text; }
   @media print { body * { display:none !important; } body:before { content:'Pencetakan soal tidak diizinkan.'; display:block; font-size:20px; padding:40px; } }
   .cbt-main { position:relative; }
-  #watermarkSiswa { position:absolute; left:0; top:0; right:0; bottom:0; z-index:5; pointer-events:none; background-repeat:repeat; -webkit-user-select:none; user-select:none; }
+  .wm-satu { position:absolute; z-index:5; pointer-events:none; background-repeat:no-repeat; background-position:center; -webkit-user-select:none; user-select:none; display:none; }
   #tutupLayar { position:fixed; inset:0; z-index:99999; background:#1E2A3D; color:#fff; display:none; align-items:center; justify-content:center; text-align:center; padding:30px; font-size:16px; line-height:1.6; }
   #tutupLayar.tampil { display:flex; }
   .submit-btn { width:100%; background: var(--ink); color:#F6F4EE; border:none; border-radius:6px; padding:12px; font-size:13.5px; font-weight:700; cursor:pointer; }
@@ -117,17 +139,31 @@
       <div class="info-item">Jumlah soal: <b>15</b></div>
       <div class="info-item">Durasi pengerjaan: <b>1 jam</b></div>
     </div>
+    <div style="margin-bottom:10px;">
+      <label for="nisn">NISN</label>
+      <input type="text" id="nisn" inputmode="numeric" placeholder="Masukkan NISN Anda" onchange="cekNisn()" />
+      <div class="nisn-status" id="nisnStatus"></div>
+    </div>
     <div class="identitas-row">
       <div>
         <label for="nama">Nama</label>
-        <input type="text" id="nama" placeholder="Nama lengkap" />
+        <input type="text" id="nama" placeholder="Terisi otomatis dari NISN" readonly />
       </div>
       <div>
         <label for="kelas">Kelas</label>
-        <input type="text" id="kelas" placeholder="mis. 8A / XI IPA 2" />
+        <input type="text" id="kelas" placeholder="Terisi otomatis dari NISN" readonly />
       </div>
     </div>
     <div class="err-text" id="startErr">Nama dan kelas wajib diisi sebelum memulai ujian.</div>
+    <div class="kunci-box" id="kunciBox" style="display:none;">
+      <div id="kunciPesan"></div>
+      <button type="button" onclick="tampilResetAkses()">Reset akses (guru/pengawas)</button>
+      <div id="resetForm" style="display:none;">
+        <input type="password" id="resetSandi" placeholder="Password reset" />
+        <button type="button" onclick="prosesResetAkses()">Buka akses</button>
+        <div id="resetErr" style="display:none;margin-top:6px;font-weight:700;"></div>
+      </div>
+    </div>
     <div class="resume-box" id="resumeBox" style="display:none;"></div>
     <div class="aturan-box">
       <b>Tata tertib ujian:</b>
@@ -143,6 +179,30 @@
   </div>
 
   <div id="tutupLayar"><div>Soal disembunyikan.<br>Kembali ke jendela ujian ini dan jangan membuka aplikasi lain, mengambil screenshot, atau membagi layar.</div></div>
+  <div class="modal-latar" id="modalKonfirmasi">
+    <div class="modal-kotak">
+      <div class="modal-isi">
+        <div style="font-size:18px;font-weight:800;margin-bottom:8px;">Kirim jawaban sekarang?</div>
+        <div id="konfirmPesan"></div>
+      </div>
+      <div class="modal-aksi">
+        <button type="button" onclick="tutupKonfirmasi(false)">Kembali, periksa lagi</button>
+        <button type="button" class="utama" onclick="tutupKonfirmasi(true)">Ya, kirim sekarang</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-latar" id="modalPeringatan">
+    <div class="modal-kotak">
+      <div class="modal-kepala">
+        <div class="modal-judul" id="peringatanJudul">&#9888; PERINGATAN!</div>
+        <div class="modal-sub" id="peringatanSub"></div>
+      </div>
+      <div class="modal-isi" id="peringatanIsi"></div>
+      <div class="modal-aksi">
+        <button type="button" class="utama" id="peringatanTutup" onclick="tutupPeringatan()">Saya mengerti, kembali ke ujian</button>
+      </div>
+    </div>
+  </div>
   <div class="cbt-wrap" id="cbtArea">
     <div class="cbt-main">
       <div class="progress" id="progressText">Soal 1 dari 15</div>
@@ -181,20 +241,23 @@
 </div>
 
 <script>
-  var POOL = {"pg":{"mudah":[],"sedang":[{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klg8c6qme0","tipe":"pg","teks":"Besar induksi di suatu titik P yang berjarak d dari suatu penghantar sangat panjang berarus I dalam medium hampa udara adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"B = 2πI/d","gambar":null},{"huruf":"B","teks":"B = μ₀d/2πI","gambar":null},{"huruf":"C","teks":"B = μ₀I/2πd","gambar":null},{"huruf":"D","teks":"B = 2πd/μ₀","gambar":null},{"huruf":"E","teks":"B = μ₀I/2π","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg8prrkcu","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus listrik 5 A dan 10 A dengan arah saling berlawanan. Kedua kawat terpisah sejauh 10 cm. Induksi magnetik pada suatu titik di tengah-tengah antara kedua kawat tersebut adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"10⁻⁴ T","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg8jpgh8y","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika I₁ = I₂ = I dan kedua kawat berjarak a, besar induksi magnetik di tengah-tengah antara kedua kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2a","gambar":null},{"huruf":"D","teks":"2μ₀I/πa","gambar":null},{"huruf":"E","teks":"nol","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9n2d70n","tipe":"pg","teks":"Seutas kawat lurus dilengkungkan dan dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"nol","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2πa","gambar":null},{"huruf":"D","teks":"μ₀I/2a","gambar":null},{"huruf":"E","teks":"μ₀I/4a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9tfnfzj","tipe":"pg","teks":"Pada gambar berikut, kawat sepanjang ℓ berada pada bidang XOY, sejajar sumbu X dan berarus listrik I.\n\nArah induksi magnet di titik O searah sumbu . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"X+","gambar":null},{"huruf":"B","teks":"Y−","gambar":null},{"huruf":"C","teks":"Z+","gambar":null},{"huruf":"D","teks":"X−","gambar":null},{"huruf":"E","teks":"Z−","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9559pq4","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus listrik, jarak antara kedua kawat adalah d. Kawat 1 dialiri arus listrik I dengan arah ke atas. Suatu titik P terletak pada ⅓d dari kawat 1. Agar induksi magnet di titik P sama dengan nol, kuat arus yang mengalir pada kawat 2 adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅓I ke bawah","gambar":null},{"huruf":"B","teks":"I ke bawah","gambar":null},{"huruf":"C","teks":"2I ke bawah","gambar":null},{"huruf":"D","teks":"2I ke atas","gambar":null},{"huruf":"E","teks":"3I ke atas","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9q4xy02","tipe":"pg","teks":"Seutas kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan sebesar 60 cm, besar induksi magnetik di titik P adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"⅓π × 10⁻⁷ T, keluar bidang kertas","gambar":null},{"huruf":"B","teks":"π × 10⁻⁷ T, menuju bidang kertas","gambar":null},{"huruf":"C","teks":"3π × 10⁻⁷ T, menuju bidang kertas","gambar":null},{"huruf":"D","teks":"1 × 10⁻⁷ T, menjauhi bidang kertas","gambar":null},{"huruf":"E","teks":"2 × 10⁻⁷ T, keluar bidang kertas","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klg9pj9sai","tipe":"pg","teks":"Jika ⊙ menunjukkan arah tegak lurus keluar bidang gambar dan ⊗ arah tegak lurus masuk bidang gambar, gambar berikut yang menunjukkan arah induksi magnetik yang benar di sekitar kawat penghantar berarus listrik adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"Gambar a","gambar":null},{"huruf":"B","teks":"Gambar b","gambar":null},{"huruf":"C","teks":"Gambar c","gambar":null},{"huruf":"D","teks":"Gambar d","gambar":null},{"huruf":"E","teks":"Gambar e","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"mv20klg9irf6yk","tipe":"pg","teks":"Sebuah kawat lurus dialiri arus listrik 5 A seperti gambar berikut (μ₀ = 4π × 10⁻⁷ Wb/A m).\n\nBesar induksi magnetik dan arahnya di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁵ T, ke kanan","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T, ke kiri","gambar":null},{"huruf":"C","teks":"5 × 10⁻⁵ T, tegak lurus menuju bidang gambar","gambar":null},{"huruf":"D","teks":"5 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null},{"huruf":"E","teks":"9 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9mc4f1w","tipe":"pg","teks":"Sebuah penghantar lurus dan panjang dialiri arus listrik I seperti gambar berikut.\n\nArah induksi magnetik di titik P adalah searah dengan sumbu . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"X+","gambar":null},{"huruf":"B","teks":"X−","gambar":null},{"huruf":"C","teks":"Y+","gambar":null},{"huruf":"D","teks":"Z+","gambar":null},{"huruf":"E","teks":"Z−","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9zjzkj9","tipe":"pg","teks":"Seutas kawat lurus dilengkungkan dan dialiri arus listrik 6 A seperti gambar berikut.\n\nJika jari-jari kelengkungan R = 3π cm, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"0,5 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2,0 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4,0 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6,0 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"8,0 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klga1vksc4","tipe":"pg","teks":"Dua kawat lurus (1) dan (2) diletakkan sejajar dan terpisah 4 cm seperti gambar berikut.\n\nKawat (3) akan diletakkan di dekat kawat (1) dan (2). Agar kawat itu mengalami gaya magnetik sekecil-kecilnya, kawat diletakkan di daerah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"PQ","gambar":null},{"huruf":"B","teks":"QR","gambar":null},{"huruf":"C","teks":"QS","gambar":null},{"huruf":"D","teks":"RS","gambar":null},{"huruf":"E","teks":"ST","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaa1j1nw","tipe":"pg","teks":"Dua kawat konduktor A dan B dialiri arus listrik dan diletakkan sejajar di dalam ruang hampa seperti gambar berikut.\n\nJika panjang kawat 12 cm, gaya magnetik yang terjadi pada kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"64 × 10⁻⁷ N","gambar":null},{"huruf":"B","teks":"50 × 10⁻⁷ N","gambar":null},{"huruf":"C","teks":"48 × 10⁻⁷ N","gambar":null},{"huruf":"D","teks":"24 × 10⁻⁷ N","gambar":null},{"huruf":"E","teks":"12 × 10⁻⁷ N","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgagkfwfs","tipe":"pg","teks":"Dua kawat lurus sejajar berjarak 20 cm satu sama lain seperti gambar berikut.\n\nApabila I₁ = 0,5 A dan kedua kawat mengalami gaya tarik-menarik per satuan panjang sebesar 2 × 10⁻⁶ N/m (μ₀ = 4π × 10⁻⁷ Wb/A m), besar dan arah arus I₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 A dari R ke S","gambar":null},{"huruf":"B","teks":"6 A dari S ke R","gambar":null},{"huruf":"C","teks":"4 A dari R ke S","gambar":null},{"huruf":"D","teks":"4 A dari S ke R","gambar":null},{"huruf":"E","teks":"2 A dari R ke S","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgajn71wo","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 10 cm. Pada kedua kawat dialiri arus listrik sama besar. Jika antara kedua kawat timbul gaya 2 × 10⁻⁴ N/m, besar kuat arus pada masing-masing kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10 A","gambar":null},{"huruf":"B","teks":"5 A","gambar":null},{"huruf":"C","teks":"2 A","gambar":null},{"huruf":"D","teks":"1 A","gambar":null},{"huruf":"E","teks":"0,5 A","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgay3gqfl","tipe":"pg","teks":"Gaya Lorentz sebesar 3 N bekerja pada dua kawat sejajar lurus yang masing-masing berarus listrik I. Arus listrik pada salah satu kawat dilipatgandakan, sedangkan jarak antara kedua kawat dijadikan setengahnya. Gaya Lorentz yang ditimbulkan adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"12 N","gambar":null},{"huruf":"B","teks":"36 N","gambar":null},{"huruf":"C","teks":"40 N","gambar":null},{"huruf":"D","teks":"42 N","gambar":null},{"huruf":"E","teks":"45 N","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgah1d4y1","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus I₁ = 6 A dan I₂ = 9 A dengan arah sama. Jika jarak antara kedua kawat 18 cm, besar gaya Lorentz tiap meter panjang kawat pertama adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 × 10⁻⁹ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁸ N/m","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁷ N/m","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ N/m","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaofavmk","tipe":"pg","teks":"Pada dua kawat sejajar masing-masing dialiri arus listrik yang sama besar sehingga timbul gaya Lorentz pada masing-masing kawat sebesar 4 × 10⁻⁶ N/m. Jika jarak antara kedua kawat 20 cm, besar arus listrik pada setiap kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 A","gambar":null},{"huruf":"B","teks":"2 A","gambar":null},{"huruf":"C","teks":"1 A","gambar":null},{"huruf":"D","teks":"0,50 A","gambar":null},{"huruf":"E","teks":"0,25 A","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klga851u37","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus 3 A. Jika jarak antara kedua kawat dijadikan dua kali semula dan besar gayanya tetap, besar arus pada setiap kawat menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1,5 A","gambar":null},{"huruf":"B","teks":"3 A","gambar":null},{"huruf":"C","teks":"6 A","gambar":null},{"huruf":"D","teks":"3√2 A","gambar":null},{"huruf":"E","teks":"1,5√2 A","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgad1u66u","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika kawat AB sejajar kawat CD dengan I₁ = 6 A menghasilkan gaya tolak-menolak sebesar 4,8 × 10⁻⁵ N/m, besar kuat arus I₂ dan arahnya adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 A dari C ke D","gambar":null},{"huruf":"B","teks":"8 A dari D ke C","gambar":null},{"huruf":"C","teks":"6 A dari C ke D","gambar":null},{"huruf":"D","teks":"6 A dari D ke C","gambar":null},{"huruf":"E","teks":"4 A dari C ke D","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgas1nx2k","tipe":"pg","teks":"Tiga kawat saling sejajar seperti gambar berikut.\n\nBesar gaya Lorentz per satuan panjang pada kawat yang terletak di tengah-tengah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 × 10⁻⁵ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ N/m","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ N/m","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ N/m","gambar":null},{"huruf":"E","teks":"10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbjnru7y","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri listrik I. Jika jarak antara kedua kawat dijadikan dua kali semula, besar kuat arus pada masing-masing kawat agar gayanya tetap adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"½I","gambar":null},{"huruf":"B","teks":"2I","gambar":null},{"huruf":"C","teks":"I","gambar":null},{"huruf":"D","teks":"√2 I","gambar":null},{"huruf":"E","teks":"1/(2√2) I","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbj7djdj","tipe":"pg","teks":"Perhatikan gambar susunan kawat berarus listrik berikut.\n\nJika μ₀ = 4π × 10⁻⁷ Wb/A m, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T, keluar bidang gambar","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁵ T, keluar bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgbguj4lf","tipe":"pg","teks":"Kawat dialiri arus listrik I seperti gambar berikut.\n\n1. Sebanding dengan kuat arus I.\n2. Sebanding dengan 1/a.\n3. Bergantung arah arus listrik I.\n\nPernyataan yang berkaitan dengan induksi magnetik di titik P yang ditimbulkan oleh kawat ditunjukkan oleh nomor . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1, 2, dan 3","gambar":null},{"huruf":"B","teks":"1 dan 2","gambar":null},{"huruf":"C","teks":"1 dan 3","gambar":null},{"huruf":"D","teks":"1","gambar":null},{"huruf":"E","teks":"2","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klgb4pf0fc","tipe":"pg","teks":"Seutas kawat dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/4πa","gambar":null},{"huruf":"C","teks":"μ₀I/8πa","gambar":null},{"huruf":"D","teks":"μ₀I/4a","gambar":null},{"huruf":"E","teks":"3μ₀I/8a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgbu5k7tw","tipe":"pg","teks":"Suatu kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan a = 30 cm, besar induksi magnetik di pusat lingkaran adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"0,83π × 10⁻⁷ T","gambar":null},{"huruf":"B","teks":"2,50π × 10⁻⁷ T","gambar":null},{"huruf":"C","teks":"3,30π × 10⁻⁷ T","gambar":null},{"huruf":"D","teks":"1,67π × 10⁻⁷ T","gambar":null},{"huruf":"E","teks":"4,17π × 10⁻⁷ T","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Kawat Melengkung"}],"sukar":[]},"esai":{"mudah":[],"sedang":[],"sukar":[]}};
+  var POOL = {"pg":{"mudah":[],"sedang":[{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8eaxwc3h","tipe":"pg","teks":"Terdapat dua kawat lurus panjang dan sejajar yang masing-masing dialiri arus listrik sebesar 2 A dan 3 A dengan arah arus listrik yang berlawanan. Jika kedua kawat terpisah sejauh 20 cm, besar induksi magnetik di tengah-tengah antara kedua kawat tersebut adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁶ T","gambar":null},{"huruf":"C","teks":"1 × 10⁻⁶ T","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"1 × 10⁻⁵ T","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"B kawat lurus"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klg8prrkcu","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus listrik 5 A dan 10 A dengan arah saling berlawanan. Kedua kawat terpisah sejauh 10 cm. Induksi magnetik pada suatu titik di tengah-tengah antara kedua kawat tersebut adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"10⁻⁴ T","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg8jpgh8y","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika I₁ = I₂ = I dan kedua kawat berjarak a, besar induksi magnetik di tengah-tengah antara kedua kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2a","gambar":null},{"huruf":"D","teks":"2μ₀I/πa","gambar":null},{"huruf":"E","teks":"nol","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9559pq4","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus listrik, jarak antara kedua kawat adalah d. Kawat 1 dialiri arus listrik I dengan arah ke atas. Suatu titik P terletak pada ⅓d dari kawat 1. Agar induksi magnet di titik P sama dengan nol, kuat arus yang mengalir pada kawat 2 adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅓I ke bawah","gambar":null},{"huruf":"B","teks":"I ke bawah","gambar":null},{"huruf":"C","teks":"2I ke bawah","gambar":null},{"huruf":"D","teks":"2I ke atas","gambar":null},{"huruf":"E","teks":"3I ke atas","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"mv20klga1vksc4","tipe":"pg","teks":"Dua kawat lurus (1) dan (2) diletakkan sejajar dan terpisah 4 cm seperti gambar berikut.\n\nKawat (3) akan diletakkan di dekat kawat (1) dan (2). Agar kawat itu mengalami gaya magnetik sekecil-kecilnya, kawat diletakkan di daerah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"PQ","gambar":null},{"huruf":"B","teks":"QR","gambar":null},{"huruf":"C","teks":"QS","gambar":null},{"huruf":"D","teks":"RS","gambar":null},{"huruf":"E","teks":"ST","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaa1j1nw","tipe":"pg","teks":"Dua kawat konduktor A dan B dialiri arus listrik dan diletakkan sejajar di dalam ruang hampa seperti gambar berikut.\n\nJika panjang kawat 12 cm, gaya magnetik yang terjadi pada kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"64 × 10⁻⁷ N","gambar":null},{"huruf":"B","teks":"50 × 10⁻⁷ N","gambar":null},{"huruf":"C","teks":"48 × 10⁻⁷ N","gambar":null},{"huruf":"D","teks":"24 × 10⁻⁷ N","gambar":null},{"huruf":"E","teks":"12 × 10⁻⁷ N","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgagkfwfs","tipe":"pg","teks":"Dua kawat lurus sejajar berjarak 20 cm satu sama lain seperti gambar berikut.\n\nApabila I₁ = 0,5 A dan kedua kawat mengalami gaya tarik-menarik per satuan panjang sebesar 2 × 10⁻⁶ N/m (μ₀ = 4π × 10⁻⁷ Wb/A m), besar dan arah arus I₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 A dari R ke S","gambar":null},{"huruf":"B","teks":"6 A dari S ke R","gambar":null},{"huruf":"C","teks":"4 A dari R ke S","gambar":null},{"huruf":"D","teks":"4 A dari S ke R","gambar":null},{"huruf":"E","teks":"2 A dari R ke S","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgajn71wo","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 10 cm. Pada kedua kawat dialiri arus listrik sama besar. Jika antara kedua kawat timbul gaya 2 × 10⁻⁴ N/m, besar kuat arus pada masing-masing kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10 A","gambar":null},{"huruf":"B","teks":"5 A","gambar":null},{"huruf":"C","teks":"2 A","gambar":null},{"huruf":"D","teks":"1 A","gambar":null},{"huruf":"E","teks":"0,5 A","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgay3gqfl","tipe":"pg","teks":"Gaya Lorentz sebesar 3 N bekerja pada dua kawat sejajar lurus yang masing-masing berarus listrik I. Arus listrik pada salah satu kawat dilipatgandakan, sedangkan jarak antara kedua kawat dijadikan setengahnya. Gaya Lorentz yang ditimbulkan adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"12 N","gambar":null},{"huruf":"B","teks":"36 N","gambar":null},{"huruf":"C","teks":"40 N","gambar":null},{"huruf":"D","teks":"42 N","gambar":null},{"huruf":"E","teks":"45 N","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgah1d4y1","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus I₁ = 6 A dan I₂ = 9 A dengan arah sama. Jika jarak antara kedua kawat 18 cm, besar gaya Lorentz tiap meter panjang kawat pertama adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 × 10⁻⁹ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁸ N/m","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁷ N/m","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ N/m","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaofavmk","tipe":"pg","teks":"Pada dua kawat sejajar masing-masing dialiri arus listrik yang sama besar sehingga timbul gaya Lorentz pada masing-masing kawat sebesar 4 × 10⁻⁶ N/m. Jika jarak antara kedua kawat 20 cm, besar arus listrik pada setiap kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 A","gambar":null},{"huruf":"B","teks":"2 A","gambar":null},{"huruf":"C","teks":"1 A","gambar":null},{"huruf":"D","teks":"0,50 A","gambar":null},{"huruf":"E","teks":"0,25 A","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klga851u37","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus 3 A. Jika jarak antara kedua kawat dijadikan dua kali semula dan besar gayanya tetap, besar arus pada setiap kawat menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1,5 A","gambar":null},{"huruf":"B","teks":"3 A","gambar":null},{"huruf":"C","teks":"6 A","gambar":null},{"huruf":"D","teks":"3√2 A","gambar":null},{"huruf":"E","teks":"1,5√2 A","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgad1u66u","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika kawat AB sejajar kawat CD dengan I₁ = 6 A menghasilkan gaya tolak-menolak sebesar 4,8 × 10⁻⁵ N/m, besar kuat arus I₂ dan arahnya adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 A dari C ke D","gambar":null},{"huruf":"B","teks":"8 A dari D ke C","gambar":null},{"huruf":"C","teks":"6 A dari C ke D","gambar":null},{"huruf":"D","teks":"6 A dari D ke C","gambar":null},{"huruf":"E","teks":"4 A dari C ke D","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgas1nx2k","tipe":"pg","teks":"Tiga kawat saling sejajar seperti gambar berikut.\n\nBesar gaya Lorentz per satuan panjang pada kawat yang terletak di tengah-tengah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 × 10⁻⁵ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ N/m","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ N/m","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ N/m","gambar":null},{"huruf":"E","teks":"10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbjnru7y","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri listrik I. Jika jarak antara kedua kawat dijadikan dua kali semula, besar kuat arus pada masing-masing kawat agar gayanya tetap adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"½I","gambar":null},{"huruf":"B","teks":"2I","gambar":null},{"huruf":"C","teks":"I","gambar":null},{"huruf":"D","teks":"√2 I","gambar":null},{"huruf":"E","teks":"1/(2√2) I","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgbj7djdj","tipe":"pg","teks":"Perhatikan gambar susunan kawat berarus listrik berikut.\n\nJika μ₀ = 4π × 10⁻⁷ Wb/A m, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T, keluar bidang gambar","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁵ T, keluar bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"}],"sukar":[]},"esai":{"mudah":[],"sedang":[],"sukar":[]}};
   var TARGET = {"pg":{"mudah":0,"sedang":15,"sukar":0},"esai":{"mudah":0,"sedang":0,"sukar":0}};
-  var SUBMATERI_AKTIF = ["B kawat melingkar","Dua Kawat Sejajar","Kawat Lurus Berarus","Kawat Lurus dan Melingkar","Gaya Lorentz Dua Kawat Sejajar","Kawat Melengkung"];
+  var SUBMATERI_AKTIF = ["B kawat lurus","B kawat melingkar","Dua Kawat Sejajar","Gaya Lorentz Dua Kawat Sejajar","Kawat Lurus dan Melingkar"];
   var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby0e_HKe70qN2VqF7-TVff4EfCi4vzsnbZo6IjNmnMybSlX8UtuHZRnF_iHjFcf_fE/exec";
   var DURATION_SECONDS = 3600;
   var ANTI_CURANG = true;
   var BATAS_PELANGGARAN = 3;
-  var TAMPILKAN_SKOR = true;
+  var TAMPILKAN_SKOR = false;
   var PANTAU_AKTIF = true;
-  var UJIAN_ID = "uoonr55mwsrtto7";
+  var KUNCI_AKSES = true;
+  var PESERTA_WAJIB = true;
+  var RESET_HASH = "fnjvzf3vqv";
+  var UJIAN_ID = "u6yerpgmwty4egm";
   var JUDUL_UJIAN = "Evaluasi Fisika";
   var KELOMPOKKAN_JENIS = true;
   var MODE_SOAL = "acak";
-  var SOAL_TETAP = [{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"mv20klg8c6qme0","tipe":"pg","teks":"Besar induksi di suatu titik P yang berjarak d dari suatu penghantar sangat panjang berarus I dalam medium hampa udara adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"B = 2πI/d","gambar":null},{"huruf":"B","teks":"B = μ₀d/2πI","gambar":null},{"huruf":"C","teks":"B = μ₀I/2πd","gambar":null},{"huruf":"D","teks":"B = 2πd/μ₀","gambar":null},{"huruf":"E","teks":"B = μ₀I/2π","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klg9irf6yk","tipe":"pg","teks":"Sebuah kawat lurus dialiri arus listrik 5 A seperti gambar berikut (μ₀ = 4π × 10⁻⁷ Wb/A m).\n\nBesar induksi magnetik dan arahnya di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁵ T, ke kanan","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T, ke kiri","gambar":null},{"huruf":"C","teks":"5 × 10⁻⁵ T, tegak lurus menuju bidang gambar","gambar":null},{"huruf":"D","teks":"5 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null},{"huruf":"E","teks":"9 × 10⁻⁷ T, tegak lurus menjauhi bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"mv20klgbguj4lf","tipe":"pg","teks":"Kawat dialiri arus listrik I seperti gambar berikut.\n\n1. Sebanding dengan kuat arus I.\n2. Sebanding dengan 1/a.\n3. Bergantung arah arus listrik I.\n\nPernyataan yang berkaitan dengan induksi magnetik di titik P yang ditimbulkan oleh kawat ditunjukkan oleh nomor . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1, 2, dan 3","gambar":null},{"huruf":"B","teks":"1 dan 2","gambar":null},{"huruf":"C","teks":"1 dan 3","gambar":null},{"huruf":"D","teks":"1","gambar":null},{"huruf":"E","teks":"2","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus Berarus"},{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgas1nx2k","tipe":"pg","teks":"Tiga kawat saling sejajar seperti gambar berikut.\n\nBesar gaya Lorentz per satuan panjang pada kawat yang terletak di tengah-tengah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 × 10⁻⁵ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ N/m","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ N/m","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ N/m","gambar":null},{"huruf":"E","teks":"10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgay3gqfl","tipe":"pg","teks":"Gaya Lorentz sebesar 3 N bekerja pada dua kawat sejajar lurus yang masing-masing berarus listrik I. Arus listrik pada salah satu kawat dilipatgandakan, sedangkan jarak antara kedua kawat dijadikan setengahnya. Gaya Lorentz yang ditimbulkan adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"12 N","gambar":null},{"huruf":"B","teks":"36 N","gambar":null},{"huruf":"C","teks":"40 N","gambar":null},{"huruf":"D","teks":"42 N","gambar":null},{"huruf":"E","teks":"45 N","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgb4pf0fc","tipe":"pg","teks":"Seutas kawat dialiri arus I seperti gambar berikut.\n\nBesar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/4πa","gambar":null},{"huruf":"C","teks":"μ₀I/8πa","gambar":null},{"huruf":"D","teks":"μ₀I/4a","gambar":null},{"huruf":"E","teks":"3μ₀I/8a","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgbu5k7tw","tipe":"pg","teks":"Suatu kawat berarus dilengkungkan seperti gambar berikut.\n\nJika jari-jari lengkungan a = 30 cm, besar induksi magnetik di pusat lingkaran adalah . . . . (μ₀ = 4π × 10⁻⁷ Wb/A m)","gambar":null,"opsi":[{"huruf":"A","teks":"0,83π × 10⁻⁷ T","gambar":null},{"huruf":"B","teks":"2,50π × 10⁻⁷ T","gambar":null},{"huruf":"C","teks":"3,30π × 10⁻⁷ T","gambar":null},{"huruf":"D","teks":"1,67π × 10⁻⁷ T","gambar":null},{"huruf":"E","teks":"4,17π × 10⁻⁷ T","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Kawat Melengkung"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klg8jpgh8y","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika I₁ = I₂ = I dan kedua kawat berjarak a, besar induksi magnetik di tengah-tengah antara kedua kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"μ₀I/2πa","gambar":null},{"huruf":"B","teks":"μ₀I/πa","gambar":null},{"huruf":"C","teks":"μ₀I/2a","gambar":null},{"huruf":"D","teks":"2μ₀I/πa","gambar":null},{"huruf":"E","teks":"nol","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgbj7djdj","tipe":"pg","teks":"Perhatikan gambar susunan kawat berarus listrik berikut.\n\nJika μ₀ = 4π × 10⁻⁷ Wb/A m, besar induksi magnetik di titik P adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T, keluar bidang gambar","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T, masuk bidang gambar","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁵ T, keluar bidang gambar","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"}];
+  var SOAL_TETAP = [{"id":"1a10ff8eaxwc3h","tipe":"pg","teks":"Terdapat dua kawat lurus panjang dan sejajar yang masing-masing dialiri arus listrik sebesar 2 A dan 3 A dengan arah arus listrik yang berlawanan. Jika kedua kawat terpisah sejauh 20 cm, besar induksi magnetik di tengah-tengah antara kedua kawat tersebut adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁶ T","gambar":null},{"huruf":"C","teks":"1 × 10⁻⁶ T","gambar":null},{"huruf":"D","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"1 × 10⁻⁵ T","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"B kawat lurus"},{"id":"mv20klgad1u66u","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika kawat AB sejajar kawat CD dengan I₁ = 6 A menghasilkan gaya tolak-menolak sebesar 4,8 × 10⁻⁵ N/m, besar kuat arus I₂ dan arahnya adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"8 A dari C ke D","gambar":null},{"huruf":"B","teks":"8 A dari D ke C","gambar":null},{"huruf":"C","teks":"6 A dari C ke D","gambar":null},{"huruf":"D","teks":"6 A dari D ke C","gambar":null},{"huruf":"E","teks":"4 A dari C ke D","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgahgqxz2","tipe":"pg","teks":"Dua kawat sejajar dialiri arus yang sama dan searah mengalami gaya F, serta dipisahkan pada jarak a. Salah satu kawat dipindahkan sehingga gaya yang baru adalah 4F. Jarak kedua kawat sekarang menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅛a","gambar":null},{"huruf":"B","teks":"⅙a","gambar":null},{"huruf":"C","teks":"¼a","gambar":null},{"huruf":"D","teks":"½a","gambar":null},{"huruf":"E","teks":"4a","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgah1d4y1","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus I₁ = 6 A dan I₂ = 9 A dengan arah sama. Jika jarak antara kedua kawat 18 cm, besar gaya Lorentz tiap meter panjang kawat pertama adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 × 10⁻⁹ N/m","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁸ N/m","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁷ N/m","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ N/m","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ N/m","gambar":null}],"kunci":"E","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klg8prrkcu","tipe":"pg","teks":"Dua kawat lurus panjang dan sejajar masing-masing berarus listrik 5 A dan 10 A dengan arah saling berlawanan. Kedua kawat terpisah sejauh 10 cm. Induksi magnetik pada suatu titik di tengah-tengah antara kedua kawat tersebut adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"B","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"8 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"10⁻⁴ T","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg9mdkhgv","tipe":"pg","teks":"Dua kawat sejajar satu sama lain berjarak 25 cm. Kawat 1 dialiri arus 5 A dan kawat 2 dialiri arus 10 A. Besar induksi magnetik pada titik yang berjarak 5 cm dari kawat 1 dengan arah arus searah adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"10⁻⁵ T","gambar":null},{"huruf":"B","teks":"2 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"3 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"E","teks":"6 × 10⁻⁵ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg98ktvwt","tipe":"pg","teks":"Titik P sebidang dengan kawat sejajar seperti gambar berikut.\n\nJika B₁ dan B₂ merupakan induksi magnetik di titik P yang disebabkan oleh kawat berarus I₁ dan I₂, arah B₁ dan B₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"tegak lurus bidang kertas menuju pembaca","gambar":null},{"huruf":"B","teks":"tegak lurus bidang kertas menjauhi pembaca","gambar":null},{"huruf":"C","teks":"B₁ menuju pembaca dan B₂ menjauhi pembaca","gambar":null},{"huruf":"D","teks":"B₁ menjauhi pembaca dan B₂ menuju pembaca","gambar":null},{"huruf":"E","teks":"B₁ ke kanan dan B₂ ke kiri","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klg95fu77o","tipe":"pg","teks":"Perhatikan gambar berikut.\n\nJika jari-jari kawat melingkar adalah 5 cm, besar induksi magnetik di pusat lingkaran adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 × 10⁻⁶ T","gambar":null},{"huruf":"B","teks":"6 × 10⁻⁵ T","gambar":null},{"huruf":"C","teks":"4 × 10⁻⁵ T","gambar":null},{"huruf":"D","teks":"6 × 10⁻⁶ T","gambar":null},{"huruf":"E","teks":"8 × 10⁻⁶ T","gambar":null}],"kunci":"A","materi":"Medan Magnet","submateri":"Kawat Lurus dan Melingkar"},{"id":"1a10ff8euov5qf","tipe":"pg","teks":"Perbandingan antara induksi magnetik pada jarak R dari suatu kawat lurus berarus listrik I dengan induksi magnetik pada pusat kawat melingkar berarus listrik I dengan jari-jari R adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"1 : 1","gambar":null},{"huruf":"B","teks":"1 : π","gambar":null},{"huruf":"C","teks":"1 : R","gambar":null},{"huruf":"D","teks":"π : 1","gambar":null},{"huruf":"E","teks":"R : 1","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"1a10ff8escuo25","tipe":"pg","teks":"Kawat melingkar yang terdiri atas 200 lilitan memiliki jari-jari sebesar 20 cm. Jika besar induksi magnetik di pusat kawat lingkaran tersebut adalah 8π × 10⁻⁵ T, kuat arus listrik yang mengalir pada kawat adalah ....","gambar":null,"opsi":[{"huruf":"A","teks":"2 A","gambar":null},{"huruf":"B","teks":"4 A","gambar":null},{"huruf":"C","teks":"0,4 A","gambar":null},{"huruf":"D","teks":"0,2 A","gambar":null},{"huruf":"E","teks":"0,8 A","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"B kawat melingkar"},{"id":"mv20klgaa1j1nw","tipe":"pg","teks":"Dua kawat konduktor A dan B dialiri arus listrik dan diletakkan sejajar di dalam ruang hampa seperti gambar berikut.\n\nJika panjang kawat 12 cm, gaya magnetik yang terjadi pada kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"64 × 10⁻⁷ N","gambar":null},{"huruf":"B","teks":"50 × 10⁻⁷ N","gambar":null},{"huruf":"C","teks":"48 × 10⁻⁷ N","gambar":null},{"huruf":"D","teks":"24 × 10⁻⁷ N","gambar":null},{"huruf":"E","teks":"12 × 10⁻⁷ N","gambar":null}],"kunci":"C","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klga851u37","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus 3 A. Jika jarak antara kedua kawat dijadikan dua kali semula dan besar gayanya tetap, besar arus pada setiap kawat menjadi . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"1,5 A","gambar":null},{"huruf":"B","teks":"3 A","gambar":null},{"huruf":"C","teks":"6 A","gambar":null},{"huruf":"D","teks":"3√2 A","gambar":null},{"huruf":"E","teks":"1,5√2 A","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klg9559pq4","tipe":"pg","teks":"Dua kawat sejajar masing-masing dialiri arus listrik, jarak antara kedua kawat adalah d. Kawat 1 dialiri arus listrik I dengan arah ke atas. Suatu titik P terletak pada ⅓d dari kawat 1. Agar induksi magnet di titik P sama dengan nol, kuat arus yang mengalir pada kawat 2 adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"⅓I ke bawah","gambar":null},{"huruf":"B","teks":"I ke bawah","gambar":null},{"huruf":"C","teks":"2I ke bawah","gambar":null},{"huruf":"D","teks":"2I ke atas","gambar":null},{"huruf":"E","teks":"3I ke atas","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Dua Kawat Sejajar"},{"id":"mv20klgagkfwfs","tipe":"pg","teks":"Dua kawat lurus sejajar berjarak 20 cm satu sama lain seperti gambar berikut.\n\nApabila I₁ = 0,5 A dan kedua kawat mengalami gaya tarik-menarik per satuan panjang sebesar 2 × 10⁻⁶ N/m (μ₀ = 4π × 10⁻⁷ Wb/A m), besar dan arah arus I₂ adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"6 A dari R ke S","gambar":null},{"huruf":"B","teks":"6 A dari S ke R","gambar":null},{"huruf":"C","teks":"4 A dari R ke S","gambar":null},{"huruf":"D","teks":"4 A dari S ke R","gambar":null},{"huruf":"E","teks":"2 A dari R ke S","gambar":null}],"kunci":"D","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"},{"id":"mv20klgaofavmk","tipe":"pg","teks":"Pada dua kawat sejajar masing-masing dialiri arus listrik yang sama besar sehingga timbul gaya Lorentz pada masing-masing kawat sebesar 4 × 10⁻⁶ N/m. Jika jarak antara kedua kawat 20 cm, besar arus listrik pada setiap kawat adalah . . . .","gambar":null,"opsi":[{"huruf":"A","teks":"4 A","gambar":null},{"huruf":"B","teks":"2 A","gambar":null},{"huruf":"C","teks":"1 A","gambar":null},{"huruf":"D","teks":"0,50 A","gambar":null},{"huruf":"E","teks":"0,25 A","gambar":null}],"kunci":"B","materi":"Medan Magnet","submateri":"Gaya Lorentz Dua Kawat Sejajar"}];
   var SECTION_BREAK_TETAP = -1;
   var SECTION_BREAK = -1;
   var remainingSeconds = DURATION_SECONDS;
@@ -367,6 +430,7 @@
       var data = {
         nama: nama,
         kelas: kelas,
+        nisn: nisnSiswa(),
         waktuMulai: waktuMulai,
         questions: QUESTIONS,
         answers: answers,
@@ -424,6 +488,7 @@
       '</div>';
     if (data.nama && document.getElementById('nama')) document.getElementById('nama').value = data.nama;
     if (data.kelas && document.getElementById('kelas')) document.getElementById('kelas').value = data.kelas;
+    if (data.nisn && document.getElementById('nisn')) document.getElementById('nisn').value = data.nisn;
   }
 
   function lanjutkanUjian() {
@@ -707,6 +772,7 @@
     var raguBtn = document.getElementById('raguBtn');
     raguBtn.className = 'btn btn-ragu' + (raguSet[idx] ? ' active' : '');
     refreshAllNav();
+    if (typeof perbaruiWatermark === 'function' && wmLabel) perbaruiWatermark();
   }
 
   function saveCurrentAnswer() {
@@ -896,6 +962,7 @@
         sid: ambilSid(),
         nama: document.getElementById('nama') ? document.getElementById('nama').value.trim() : '',
         kelas: document.getElementById('kelas') ? document.getElementById('kelas').value.trim() : '',
+        nisn: nisnSiswa(),
         status: status,
         dijawab: hitungDijawab(),
         total: TOTAL_SOAL,
@@ -964,6 +1031,42 @@
     box.textContent = teks;
   }
 
+  var resolverKonfirmasi = null;
+  function tampilKonfirmasiKirim(belum) {
+    return new Promise(function (resolve) {
+      if (resolverKonfirmasi) { resolve(false); return; }
+      resolverKonfirmasi = resolve;
+      var pesan = 'Apakah Anda yakin akan mengirim jawaban sekarang? Setelah dikirim, jawaban tidak dapat diubah lagi.';
+      if (belum > 0) pesan += ' Masih ada ' + belum + ' soal yang belum dijawab.';
+      document.getElementById('konfirmPesan').textContent = pesan;
+      document.getElementById('modalKonfirmasi').className = 'modal-latar tampil';
+    });
+  }
+  function tutupKonfirmasi(ya) {
+    var m = document.getElementById('modalKonfirmasi');
+    if (m) m.className = 'modal-latar';
+    if (resolverKonfirmasi) { var r = resolverKonfirmasi; resolverKonfirmasi = null; r(!!ya); }
+  }
+  var peringatanTerakhirDihentikan = false;
+  function tampilPeringatanMerah(sub, isi, dihentikan) {
+    var m = document.getElementById('modalPeringatan');
+    if (!m) return;
+    tutupKonfirmasi(false);
+    peringatanTerakhirDihentikan = !!dihentikan;
+    document.getElementById('peringatanJudul').innerHTML = dihentikan ? '&#9888; UJIAN DIHENTIKAN' : '&#9888; PERINGATAN!';
+    document.getElementById('peringatanSub').textContent = sub;
+    document.getElementById('peringatanIsi').textContent = isi;
+    document.getElementById('peringatanTutup').textContent = dihentikan ? 'Tutup' : 'Saya mengerti, kembali ke ujian';
+    m.className = 'modal-latar tampil';
+  }
+  function tutupPeringatan() {
+    var m = document.getElementById('modalPeringatan');
+    if (m) m.className = 'modal-latar';
+    jedaPelanggaranHingga = Date.now() + 2000;
+    bacaUkuranDasar();
+    if (!peringatanTerakhirDihentikan && !document.fullscreenElement) mintaFullscreen();
+  }
+
   var jedaPelanggaranHingga = 0;
   function catatPelanggaran(alasan) {
     if (!ANTI_CURANG || !sudahMulai || sudahTerkirim || sedangMengirim) return;
@@ -979,49 +1082,72 @@
     if (BATAS_PELANGGARAN > 0 && jumlahPelanggaran >= BATAS_PELANGGARAN) {
       kuncSemuaInput();
       kirimJawaban(true, true);
-      window.setTimeout(function () {
-        alert('Anda telah melewati batas pelanggaran (' + jumlahPelanggaran + 'x). Jawaban sedang dikirim otomatis dan halaman ini akan ditutup.');
-      }, 200);
+      tampilPeringatanMerah(
+        'Batas pelanggaran terlewati (' + jumlahPelanggaran + 'x)',
+        'Anda telah melewati batas pelanggaran. Jawaban sedang dikirim otomatis dan halaman ujian akan ditutup. Terakhir: ' + alasan + '.',
+        true
+      );
     } else {
       var sisaKesempatan = BATAS_PELANGGARAN > 0 ? BATAS_PELANGGARAN - jumlahPelanggaran : null;
       var pesanSisa = sisaKesempatan === 1
         ? ' Ini adalah kesempatan terakhir Anda sebelum jawaban otomatis dikirim dan halaman ditutup.'
         : (sisaKesempatan !== null ? ' Sisa kesempatan sebelum jawaban otomatis dikirim: ' + sisaKesempatan + 'x.' : '');
-      window.setTimeout(function () {
-        alert('Peringatan: "' + alasan + '" tercatat sebagai pelanggaran (' + jumlahPelanggaran + (BATAS_PELANGGARAN > 0 ? '/' + BATAS_PELANGGARAN : '') + ').' + pesanSisa + ' Tetap berada di halaman ujian.');
-        jedaPelanggaranHingga = Date.now() + 2000;
-        bacaUkuranDasar();
-      }, 200);
+      tampilPeringatanMerah(
+        'Pelanggaran ke-' + jumlahPelanggaran + (BATAS_PELANGGARAN > 0 ? ' dari ' + BATAS_PELANGGARAN : ''),
+        'JANGAN KELUAR DARI HALAMAN UJIAN! Terdeteksi: ' + alasan + '.' + pesanSisa + ' Tetap berada di halaman ujian.',
+        false
+      );
     }
   }
 
-  // Watermark nama + kelas + tanggal siswa: tulisan miring berulang yang melintang di atas teks soal
-  // sampai semua opsi, supaya screenshot yang bocor bisa dilacak ke pemiliknya.
+  // Watermark nama + kelas + tanggal siswa: tepat 2 buah, satu miring di atas teks soal dan satu miring di atas
+  // daftar opsi. Ukuran dan kemiringannya menyesuaikan tinggi area masing-masing.
   var wmLabel = '';
+  function gambarWatermark(el, sumber) {
+    var w = sumber.offsetWidth, h = sumber.offsetHeight;
+    if (!w || h < 12) { el.style.display = 'none'; return; }
+    var len = wmLabel.length;
+    var fs = Math.max(13, Math.min(28, Math.floor((w - 30) / (len * 0.52))));
+    var panjang = len * fs * 0.52;
+    var sinMax = Math.min(0.31, (h * 0.7) / panjang);
+    var sudut = Math.max(3, Math.min(18, Math.round(Math.asin(sinMax) * 180 / Math.PI)));
+    var aman = wmLabel.replace(/[&<>"']/g, ' ');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
+      '<text x="' + (w / 2) + '" y="' + (h / 2) + '" text-anchor="middle" dominant-baseline="central" transform="rotate(-' + sudut + ' ' + (w / 2) + ' ' + (h / 2) + ')" font-family="Arial, sans-serif" font-size="' + fs + '" font-weight="700" fill="rgba(236,72,153,0.24)">' + aman + '</text></svg>';
+    el.style.display = 'block';
+    el.style.top = sumber.offsetTop + 'px';
+    el.style.left = sumber.offsetLeft + 'px';
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
+  function perbaruiWatermark() {
+    var a = document.getElementById('wmSoal'), b = document.getElementById('wmOpsi');
+    var soal = document.getElementById('soalText'), opsi = document.getElementById('jawabanArea');
+    if (a && soal) gambarWatermark(a, soal);
+    if (b && opsi) gambarWatermark(b, opsi);
+  }
   function pasangWatermark() {
     var namaEl = document.getElementById('nama'), kelasEl = document.getElementById('kelas');
     var label = (namaEl ? namaEl.value.trim() : '') + (kelasEl && kelasEl.value.trim() ? ' - ' + kelasEl.value.trim() : '');
     if (!label) label = 'PESERTA UJIAN';
     wmLabel = label + ' | ' + new Date().toLocaleDateString('id-ID');
     var area = document.getElementById('areaSoal');
-    if (!area || document.getElementById('watermarkSiswa')) return;
-    var aman = wmLabel.replace(/[&<>"']/g, ' ');
-    // Satu tulisan miring per ubin, ubin dibuat renggang agar tidak ramai di mata
-    // Ukuran huruf 28px di layar lebar; mengecil otomatis di HP agar nama tidak terpotong
-    var lebarArea = area.clientWidth || (window.innerWidth - 60);
-    var fs = Math.max(15, Math.min(28, Math.floor((lebarArea - 50) / (aman.length * 0.6))));
-    var panjang = Math.round(aman.length * fs * 0.52);
-    var lebar = panjang + 50;
-    // Satu tulisan miring per ubin; tinggi ubin = tinggi naik tulisan + sedikit jarak. Baris tulisan
-    // tersusun sejajar tanpa saling menumpuk, namun tetap melintasi setiap baris teks soal dan setiap opsi.
-    var tinggi = Math.round(panjang * 0.31) + fs + 26;
-    var yDasar = tinggi - 12;
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lebar + '" height="' + tinggi + '">' +
-      '<text x="14" y="' + yDasar + '" transform="rotate(-18 14 ' + yDasar + ')" font-family="Arial, sans-serif" font-size="' + fs + '" font-weight="700" fill="rgba(236,72,153,0.22)">' + aman + '</text></svg>';
-    var el = document.createElement('div');
-    el.id = 'watermarkSiswa';
-    el.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
-    area.appendChild(el);
+    if (!area || document.getElementById('wmSoal')) { perbaruiWatermark(); return; }
+    ['wmSoal', 'wmOpsi'].forEach(function (id) {
+      var el = document.createElement('div');
+      el.id = id;
+      el.className = 'wm-satu';
+      area.appendChild(el);
+    });
+    perbaruiWatermark();
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { perbaruiWatermark(); });
+      ro.observe(area);
+      ro.observe(document.getElementById('soalText'));
+      ro.observe(document.getElementById('jawabanArea'));
+    }
+    window.addEventListener('resize', perbaruiWatermark);
   }
 
   var ukuranDasarW = 0, ukuranDasarH = 0;
@@ -1100,7 +1226,175 @@
     }
   }
 
-  function mulaiUjian() {
+  // ===== Pembatasan akses nama yang sama =====
+  function normNama(n) {
+    return String(n || '').toLowerCase().split(' ').filter(function (x) { return x; }).join(' ');
+  }
+  function hashSandi(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    var t = String(str || '');
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  var pesertaOk = null;
+  function digitSaja(t) {
+    return String(t || '').split('').filter(function (c) { return c >= '0' && c <= '9'; }).join('');
+  }
+  function nisnSiswa() {
+    var el = document.getElementById('nisn');
+    return el ? digitSaja(el.value) : '';
+  }
+  // Kunci identitas untuk pembatasan akses: NISN bila ada, jika tidak nama yang dinormalkan
+  function kunciId() {
+    var n = nisnSiswa();
+    return n ? 'nisn:' + n : normNama(document.getElementById('nama') ? document.getElementById('nama').value : '');
+  }
+  async function cekNisn() {
+    var el = document.getElementById('nisn');
+    var st = document.getElementById('nisnStatus');
+    if (!el || !st) return true;
+    var nisn = digitSaja(el.value);
+    pesertaOk = null;
+    document.getElementById('nama').value = '';
+    document.getElementById('kelas').value = '';
+    if (!nisn) { st.className = 'nisn-status err'; st.textContent = 'Masukkan NISN Anda.'; return false; }
+    st.className = 'nisn-status';
+    st.textContent = 'Memeriksa NISN...';
+    var d = null;
+    try {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var batas = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+      var res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ aksi: 'cekPeserta', ujian: UJIAN_ID, nisn: nisn }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      window.clearTimeout(batas);
+      d = await res.json();
+    } catch (e) {
+      st.className = 'nisn-status err';
+      st.textContent = 'Tidak dapat memeriksa NISN. Periksa internet Anda lalu coba lagi.';
+      return false;
+    }
+    if (!d || d.status === 'error') {
+      st.className = 'nisn-status err';
+      st.textContent = (d && d.pesan) ? d.pesan : 'Pemeriksaan NISN gagal. Coba lagi.';
+      return false;
+    }
+    if (!d.ada) {
+      st.className = 'nisn-status err';
+      st.textContent = 'Daftar peserta belum tersedia di server. Hubungi guru Anda.';
+      return false;
+    }
+    if (!d.terdaftar) {
+      st.className = 'nisn-status err';
+      st.textContent = 'NISN tidak terdaftar sebagai peserta ujian ini. Periksa kembali atau hubungi guru Anda.';
+      return false;
+    }
+    pesertaOk = { nisn: nisn, nama: d.nama, kelas: d.kelas };
+    document.getElementById('nama').value = d.nama;
+    document.getElementById('kelas').value = d.kelas || '-';
+    st.className = 'nisn-status ok';
+    st.textContent = 'Terverifikasi: ' + d.nama + (d.kelas ? ' (' + d.kelas + ')' : '');
+    return true;
+  }
+
+  var KUNCI_KEY = 'bsf-kunci-' + UJIAN_ID;
+  function bacaKunciLokal() {
+    try { return JSON.parse(window.localStorage.getItem(KUNCI_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function simpanKunciLokal(arr) {
+    try { window.localStorage.setItem(KUNCI_KEY, JSON.stringify(arr)); } catch (e) { /* abaikan */ }
+  }
+  function cariKunciLokal(nn) {
+    var arr = bacaKunciLokal();
+    for (var i = 0; i < arr.length; i++) if (arr[i].nama === nn) return arr[i];
+    return null;
+  }
+  function kunciNama(status) {
+    if (!KUNCI_AKSES) return;
+    var nn = kunciId();
+    if (!nn) return;
+    var arr = bacaKunciLokal().filter(function (x) { return x.nama !== nn; });
+    arr.push({ nama: nn, status: status, waktu: Date.now() });
+    simpanKunciLokal(arr);
+  }
+  async function cekKunciServer(nn) {
+    if (!PANTAU_AKTIF || !APPS_SCRIPT_URL || !UJIAN_ID) return { terkunci: false };
+    try {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var batas = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+      var res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ aksi: 'cekNama', ujian: UJIAN_ID, nama: nn }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      window.clearTimeout(batas);
+      var d = await res.json();
+      return { terkunci: !!(d && d.terkunci), status: d && d.alasan };
+    } catch (e) {
+      return { terkunci: false }; // server tidak terjangkau: jangan menghalangi siswa
+    }
+  }
+  function tampilKunci(status) {
+    var box = document.getElementById('kunciBox');
+    if (!box) return;
+    document.getElementById('kunciPesan').textContent =
+      'Akses dibatasi: nama ini sudah ' + (status === 'dihentikan' ? 'dihentikan karena pelanggaran' : 'mengerjakan dan mengirim jawaban') +
+      ' pada ujian ini, sehingga tidak dapat memulai lagi. Hubungi guru atau pengawas untuk membuka akses.';
+    box.style.display = 'block';
+  }
+  function tampilResetAkses() {
+    var f = document.getElementById('resetForm');
+    if (f) f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+  function prosesResetAkses() {
+    var sandi = document.getElementById('resetSandi').value;
+    var err = document.getElementById('resetErr');
+    if (hashSandi(sandi) !== RESET_HASH) {
+      err.style.display = 'block';
+      err.textContent = 'Password salah.';
+      return;
+    }
+    var nn = kunciId();
+    simpanKunciLokal(bacaKunciLokal().filter(function (x) { return x.nama !== nn; }));
+    if (PANTAU_AKTIF && APPS_SCRIPT_URL) {
+      try {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ aksi: 'resetNama', ujian: UJIAN_ID, nama: nn }),
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) { /* abaikan */ }
+    }
+    document.getElementById('resetSandi').value = '';
+    err.style.display = 'none';
+    document.getElementById('resetForm').style.display = 'none';
+    document.getElementById('kunciBox').style.display = 'none';
+    alert('Akses dibuka untuk nama ini. Klik "Mulai Ujian" untuk memulai.');
+  }
+
+  async function mulaiUjian() {
+    if (PESERTA_WAJIB) {
+      var nisnIni = nisnSiswa();
+      if (!pesertaOk || pesertaOk.nisn !== nisnIni) {
+        var btn0 = document.getElementById('startBtn');
+        btn0.disabled = true;
+        var okNisn = await cekNisn();
+        btn0.disabled = false;
+        if (!okNisn) return;
+      }
+    }
     var nama = document.getElementById('nama').value.trim();
     var kelas = document.getElementById('kelas').value.trim();
     var err = document.getElementById('startErr');
@@ -1109,6 +1403,24 @@
       return;
     }
     err.style.display = 'none';
+    if (KUNCI_AKSES) {
+      var nn = kunciId();
+      var lokal = cariKunciLokal(nn);
+      if (lokal) { tampilKunci(lokal.status); return; }
+      var btn = document.getElementById('startBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      var hasil = await cekKunciServer(nn);
+      btn.disabled = false;
+      btn.textContent = 'Mulai Ujian';
+      if (hasil.terkunci) { tampilKunci(hasil.status); return; }
+      var kb = document.getElementById('kunciBox');
+      if (kb) kb.style.display = 'none';
+    }
+    mulaiUjianInti(nama, kelas);
+  }
+
+  function mulaiUjianInti(nama, kelas) {
     sudahMulai = true;
     QUESTIONS = susunSoalUntukSiswa();
     TOTAL_SOAL = QUESTIONS.length;
@@ -1129,10 +1441,9 @@
     if (!auto) {
       var belumDijawab = 0;
       for (var i = 0; i < TOTAL_SOAL; i++) if (!answers[i] || String(answers[i]).trim() === '') belumDijawab++;
-      if (belumDijawab > 0) {
-        var lanjut = confirm('Masih ada ' + belumDijawab + ' soal belum dijawab. Tetap kirim jawaban?');
-        if (!lanjut) return;
-      }
+      var lanjut = await tampilKonfirmasiKirim(belumDijawab);
+      if (!lanjut) return;
+      if (sedangMengirim || sudahTerkirim) return;
     }
 
     var koreksi = hitungSkor();
@@ -1142,6 +1453,7 @@
       if (tutupOtomatis) {
         kuncSemuaInput();
         sudahTerkirim = true;
+        kunciNama('dihentikan');
         hapusProgress();
         if (timerInterval) clearInterval(timerInterval);
         alert('Ujian dihentikan karena pelanggaran melewati batas. Formulir ini belum terhubung ke spreadsheet sehingga jawaban tidak dapat dikirim otomatis. Hubungi guru Anda, lalu tutup halaman ini.');
@@ -1188,6 +1500,7 @@
       sudahTerkirim = true;
       hentikanLaporan();
       laporStatus(tutupOtomatis ? 'dihentikan' : 'selesai', { skor: koreksi.skor, benar: koreksi.benar, totalPg: koreksi.totalPg });
+      kunciNama(tutupOtomatis ? 'dihentikan' : 'selesai');
       hapusProgress();
       if (timerInterval) clearInterval(timerInterval);
       document.getElementById('startScreen').style.display = 'none';
@@ -1204,6 +1517,8 @@
         }
       }
       document.getElementById('successMsg').style.display = 'block';
+      var mpTutup = document.getElementById('modalPeringatan');
+      if (mpTutup && !tutupOtomatis) mpTutup.className = 'modal-latar';
       if (tutupOtomatis) {
         var teksSukses = document.getElementById('successMsgText');
         if (teksSukses) {
